@@ -930,16 +930,35 @@ const columnDefs = [
   {
     headerName: '',
     field: '_actions',
-    width: 90,
+    width: 120,
     sortable: false,
     filter: false,
     cellRenderer: params => {
       return `<span class="cell-actions">
-        <button class="act-view" title="Voir" onclick="window.location.href='/lead/${params.data.id}'"><i class="fa-solid fa-eye"></i></button>
+        <button class="act-view" title="Voir" onclick="params.data.id ? window.location.href='/lead/${params.data.id}' : alert('ID manquant, réessayez après la sauvegarde en base.')"><i class="fa-solid fa-eye"></i></button>
         <button class="act-export" title="Copier" onclick="copyLead(${params.node.rowIndex})"><i class="fa-solid fa-copy"></i></button>
+        <button class="act-delete" title="Supprimer" onclick="deleteLead(${params.data.id}, ${params.node.rowIndex})"><i class="fa-solid fa-trash"></i></button>
       </span>`;
     }
   },
+// ===== DELETE LEAD =====
+async function deleteLead(leadId, rowIndex) {
+  if (!leadId) return;
+  if (!confirm('Supprimer ce lead ?')) return;
+  try {
+    const res = await fetch(`/api/leads/${leadId}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.ok) {
+      // Remove from local store and grid
+      leadsStore.splice(rowIndex, 1);
+      if (gridApi) {
+        const rowNode = gridApi.getDisplayedRowAtIndex(rowIndex);
+        if (rowNode) gridApi.applyTransaction({ remove: [rowNode.data] });
+      }
+      gridLeadCount.textContent = leadsStore.length;
+    }
+  } catch(e) { alert('Erreur lors de la suppression'); }
+}
 ];
 
 const gridOptions = {

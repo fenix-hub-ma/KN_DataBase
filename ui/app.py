@@ -77,7 +77,6 @@ LIVE_LEADS_FILE = ROOT_DIR / "output" / "leads_live.jsonl"
 
 
 def emit(event: dict[str, Any]) -> None:
-    EVENT_BUS.publish(event)
     # Incremental save: append each lead to a JSONL file as it arrives
     if event.get("type") == "lead_detail" and event.get("lead"):
         lead_data = event["lead"]
@@ -90,6 +89,10 @@ def emit(event: dict[str, Any]) -> None:
             lead_row_id = insert_lead(CURRENT_EXTRACTION_ID, lead_data)
             if dup_of:
                 mark_duplicate(lead_row_id, dup_of)
+            # Set the DB id on the lead BEFORE publishing so clients receive it
+            lead_data["id"] = lead_row_id
+            event["lead"] = lead_data
+    EVENT_BUS.publish(event)
 
 
 def _run_worker(selected_regions: set[str], selected_cities: set[str], custom_query: str | None,

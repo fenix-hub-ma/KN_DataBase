@@ -22,16 +22,16 @@ THERAPISTS_RE = re.compile(r"(equipe|therapeutes|kinesitherapeutes).{0,40}?([0-9
 
 
 class GMapsScraper:
-        @staticmethod
-        def _clean_address(text: str) -> str:
-            # Remove known unwanted special characters (e.g., '', non-printable, etc.)
-            if not text:
-                return ""
-            # Remove '' and any similar private use unicode chars
-            cleaned = re.sub(r'[\uE000-\uF8FF\uF0000-\uFFFFD\u100000-\u10FFFD\u25A0]', '', text)
-            # Remove any leading/trailing whitespace and redundant spaces
-            cleaned = re.sub(r'\s+', ' ', cleaned).strip()
-            return cleaned
+    @staticmethod
+    def _clean_address(text: str) -> str:
+        # Remove known unwanted special characters (e.g., '', non-printable, etc.)
+        if not text:
+            return ""
+        # Remove '' and any similar private use unicode chars
+        cleaned = re.sub(r'[\uE000-\uF8FF\uF0000-\uFFFFD\u100000-\u10FFFD\u25A0]', '', text)
+        # Remove any leading/trailing whitespace and redundant spaces
+        cleaned = re.sub(r'\s+', ' ', cleaned).strip()
+        return cleaned
     def __init__(
         self,
         headless: bool = True,
@@ -536,9 +536,23 @@ class GMapsScraper:
         ]:
             text = text.replace(noise, "")
 
-        # Insert separator before day names that are glued to times
-        days_pattern = r'(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|monday|tuesday|wednesday|thursday|friday|saturday|sunday)'
-        text = re.sub(rf'(?<=[0-9:–\-]|Fermé|Closed|24h/24)({days_pattern})', r' | \1', text, flags=re.IGNORECASE)
+        # Insert separator before day names that are glued to times/closures
+        days_pattern = r'(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|monday|tuesday|wednesday|thursday|friday|saturday|sunday)'
+        status_pattern = r'(?:Ferm[ée]e?|Closed|Ouvert[e]?|24h/24|24\s*h)'
+        # Case 1: time/status followed by a day name  e.g. "13:00Lundi" or "FerméLundi"
+        text = re.sub(
+            rf'([0-9:–\-]|{status_pattern})({days_pattern})',
+            r'\1 | \2',
+            text,
+            flags=re.IGNORECASE,
+        )
+        # Case 2: day name followed directly by a status  e.g. "DimancheFermé"
+        text = re.sub(
+            rf'({days_pattern})({status_pattern})',
+            r'\1 \2',
+            text,
+            flags=re.IGNORECASE,
+        )
 
         # Capitalize first letter of each day segment
         parts = [p.strip() for p in text.split('|') if p.strip()]
