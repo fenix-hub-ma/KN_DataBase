@@ -115,6 +115,11 @@
     .c-card .c-value { font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .c-card .c-value a { color: var(--accent); text-decoration: none; }
     .c-card .c-value a:hover { text-decoration: underline; }
+    .chat-action {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--ok); color: #fff; padding: 3px 10px;
+      border-radius: 10px; font-size: 11px; font-weight: 700;
+    }
 
     /* Check Phone */
     .check-btn {
@@ -127,12 +132,14 @@
     .check-btn:disabled { opacity: .5; cursor: not-allowed; }
 
     /* Sections */
-    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; align-items: stretch; }
     @media (max-width: 640px) { .grid-2col { grid-template-columns: 1fr; } }
     .section {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
     }
     .section-head {
       padding: 8px 14px;
@@ -148,7 +155,7 @@
       gap: 6px;
       border-radius: var(--radius) var(--radius) 0 0;
     }
-    .section-body { padding: 12px 14px; }
+    .section-body { padding: 12px 14px; flex: 1; }
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
     .info-item { font-size: 12px; }
     .info-item .il { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .3px; font-weight: 600; }
@@ -164,9 +171,13 @@
     .about-card .av { font-size: 11px; color: #374151; }
 
     /* Photos */
-    .photos-gallery { display: flex; gap: 8px; flex-wrap: wrap; }
+    .photos-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+    }
     .photos-gallery img {
-      width: 140px; height: 100px; object-fit: cover; border-radius: 6px;
+      width: 100%; height: 100px; object-fit: cover; border-radius: 6px;
       border: 1px solid var(--border); cursor: pointer; transition: transform .12s;
     }
     .photos-gallery img:hover { transform: scale(1.03); }
@@ -215,13 +226,26 @@ async function loadLead() {
   renderDetail(data.lead);
 }
 
+function cleanText(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/[\uE000-\uF8FF\u2580-\u27FF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function isBlank(s) {
+  if (!s) return true;
+  // blank if no alphanumeric or Arabic/accented chars remain after stripping punctuation
+  return !String(s).replace(/[^a-zA-Z0-9\u00C0-\u024F\u0600-\u06FF]/g, '').trim();
+}
+
 function renderDetail(lead) {
   let html = '';
 
   // Hero
   html += `<div class="hero">`;
   html += `<div class="hero-name">${lead.nom_cabinet || 'Sans nom'}</div>`;
-  html += `<div class="hero-sub">${[lead.adresse, lead.ville, lead.region].filter(Boolean).join(' · ') || 'Adresse non disponible'}</div>`;
+  html += `<div class="hero-sub">${[lead.adresse, lead.ville, lead.region].filter(s => !isBlank(s)).map(cleanText).join(' \u00b7 ') || 'Adresse non disponible'}</div>`;
   if (lead.note_google != null) {
     const stars = '\u2605'.repeat(Math.round(lead.note_google)) + '\u2606'.repeat(5-Math.round(lead.note_google));
     html += `<span class="hero-rating">${stars} ${lead.note_google}/5 <span style="color:#6b7280;font-weight:400;margin-left:4px;">(${lead.nb_avis || 0} avis)</span></span>`;
@@ -240,9 +264,7 @@ function renderDetail(lead) {
     ? `<a class="c-card active clickable" href="tel:${phone}"><i class="fa-solid fa-phone" style="color:#0ea47a;"></i><div><div class="c-label">Telephone</div><div class="c-value">${phone}</div></div></a>`
     : `<div class="c-card inactive"><i class="fa-solid fa-phone" style="color:#0ea47a;"></i><div><div class="c-label">Telephone</div><div class="c-value">\u2014</div></div></div>`;
   const email = lead.email;
-  html += email
-    ? `<a class="c-card active clickable" href="mailto:${email}"><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i><div><div class="c-label">Email</div><div class="c-value">${email}</div></div></a>`
-    : `<div class="c-card inactive"><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i><div><div class="c-label">Email</div><div class="c-value">\u2014</div></div></div>`;
+  if (email) html += `<a class="c-card active clickable" href="mailto:${email}"><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i><div><div class="c-label">Email</div><div class="c-value">${email}</div></div></a>`;
   const site = lead.site_web;
   html += site
     ? `<a class="c-card active clickable" href="${site}" target="_blank"><i class="fa-solid fa-globe" style="color:#f59e0b;"></i><div><div class="c-label">Site Web</div><div class="c-value">${site.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]}</div></div></a>`
@@ -250,19 +272,19 @@ function renderDetail(lead) {
   const ps = lead.phone_services || {};
   const waNum = phone ? phone.replace(/[^0-9]/g,'') : '';
   if (ps.whatsapp && waNum) {
-    html += `<a class="c-card active clickable" href="https://wa.me/${waNum}" target="_blank"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i><div><div class="c-label">WhatsApp</div><div class="c-value"><i class="fa-solid fa-check" style="color:var(--ok);"></i> Ouvrir le chat</div></div></a>`;
+    html += `<a class="c-card active clickable" href="https://wa.me/${waNum}" target="_blank"><i class="fa-brands fa-whatsapp" style="color:#25d366;font-size:18px;"></i><div><div class="c-label">WhatsApp</div><div class="c-value"><span class="chat-action"><i class="fa-brands fa-whatsapp"></i> Ouvrir le chat</span></div></div></a>`;
   } else {
     html += `<div class="c-card inactive"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i><div><div class="c-label">WhatsApp</div><div class="c-value">${ps.whatsapp===false?'<i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non detecte':'\u2014 Non verifie'}</div></div></div>`;
   }
   if (ps.telegram && waNum) {
-    html += `<a class="c-card active clickable" href="https://t.me/${waNum}" target="_blank"><i class="fa-brands fa-telegram" style="color:#0088cc;"></i><div><div class="c-label">Telegram</div><div class="c-value"><i class="fa-solid fa-check" style="color:var(--ok);"></i> Ouvrir le chat</div></div></a>`;
+    html += `<a class="c-card active clickable" href="https://t.me/${waNum}" target="_blank"><i class="fa-brands fa-telegram" style="color:#0088cc;font-size:18px;"></i><div><div class="c-label">Telegram</div><div class="c-value"><span class="chat-action" style="background:#0088cc;"><i class="fa-brands fa-telegram"></i> Ouvrir le chat</span></div></div></a>`;
   } else {
     html += `<div class="c-card inactive"><i class="fa-brands fa-telegram" style="color:#0088cc;"></i><div><div class="c-label">Telegram</div><div class="c-value">${ps.telegram===false?'<i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non detecte':'\u2014 Non verifie'}</div></div></div>`;
   }
   if (ps.viber !== undefined) {
     const viberLink = waNum ? `viber://chat?number=%2B${waNum}` : '#';
     html += ps.viber && waNum
-      ? `<a class="c-card active clickable" href="${viberLink}" target="_blank"><i class="fa-solid fa-phone-volume" style="color:#7360f2;"></i><div><div class="c-label">Viber</div><div class="c-value"><i class="fa-solid fa-check" style="color:var(--ok);"></i> Ouvrir le chat</div></div></a>`
+      ? `<a class="c-card active clickable" href="${viberLink}" target="_blank"><i class="fa-solid fa-phone-volume" style="color:#7360f2;font-size:18px;"></i><div><div class="c-label">Viber</div><div class="c-value"><span class="chat-action" style="background:#7360f2;"><i class="fa-solid fa-phone-volume"></i> Ouvrir le chat</span></div></div></a>`
       : `<div class="c-card inactive"><i class="fa-solid fa-phone-volume" style="color:#7360f2;"></i><div><div class="c-label">Viber</div><div class="c-value"><i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non detecte</div></div></div>`;
   }
   if (lead.instagram) html += `<a class="c-card active clickable" href="${lead.instagram}" target="_blank"><i class="fa-brands fa-instagram" style="color:#e4405f;"></i><div><div class="c-label">Instagram</div><div class="c-value">Profil</div></div></a>`;
@@ -278,7 +300,8 @@ function renderDetail(lead) {
   html += `<div class="grid-2col">`;
   // Location
   html += `<div class="section"><div class="section-head"><i class="fa-solid fa-location-dot"></i> Localisation</div><div class="section-body"><div class="info-grid">`;
-  [['Adresse', lead.adresse], ['Ville', lead.ville], ['Region', lead.region],
+  const addrDisplay = isBlank(lead.adresse) ? null : cleanText(lead.adresse);
+  [['Adresse', addrDisplay], ['Ville', lead.ville], ['Region', lead.region],
    ['Coords', (lead.latitude&&lead.longitude)?`${lead.latitude}, ${lead.longitude}`:'-'],
    ['Google Maps', lead.url_gmaps?`<a href="${lead.url_gmaps}" target="_blank">Ouvrir</a>`:'-'],
    ['Place ID', lead.place_id||'-']].forEach(([l,v]) => {
@@ -301,8 +324,8 @@ function renderDetail(lead) {
     html += `<div class="section" style="margin-bottom:14px;"><div class="section-head"><i class="fa-solid fa-info-circle"></i> A propos</div><div class="section-body"><div class="about-grid">`;
     Object.entries(ap).forEach(([k, v]) => {
       html += `<div class="about-card"><div class="ak">${k}</div>`;
-      if (Array.isArray(v)) html += v.map(x => `<div class="av">\u2022 ${x}</div>`).join('');
-      else html += `<div class="av">${v}</div>`;
+      if (Array.isArray(v)) html += v.map(x => `<div class="av">\u2022 ${cleanText(x)}</div>`).join('');
+      else html += `<div class="av">${cleanText(String(v))}</div>`;
       html += `</div>`;
     });
     html += `</div></div></div>`;

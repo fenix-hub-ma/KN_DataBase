@@ -81,3 +81,7 @@
 2026-05-14 16:22:05 | INFO     | scraper.pipeline:run_scrape:89 | Search query: clinique kinesitherapie Casablanca
 2026-05-14 16:24:43 | INFO     | scraper.pipeline:run_scrape:89 | Search query: centre de reeducation Casablanca
 2026-05-14 16:27:14 | INFO     | scraper.pipeline:run_scrape:89 | Search query: reeducation fonctionnelle Casablanca
+2026-05-14 16:30:36 | INFO     | scraper.pipeline:run_scrape:89 | Search query: centre kine Casablanca
+2026-05-14 16:31:45 | INFO     | scraper.pipeline:run_scrape:89 | Search query: cabinet kinesitherapie Mohammedia
+2026-05-14 16:33:04 | WARNING  | scraper.pipeline:run_scrape:153 | Skipping failed place: https://www.google.com/maps/place/Ahlafi+Mounia+%28Kinesith.%29/data=!4m7!3m6!1s0xda7b6f216054b39:0x1ffd7ff132f3a2e3!8m2!3d33.6920728!4d-7.3854705!16s%2Fg%2F11b6j8679l!19sChIJOUsFFvK2pw0R46LzMvF__R8?authuser=0&hl=fr&rclk=1 | Browser.new_context: Target page, context or browser has been closed
+2026-05-14 16:34:10 | INFO     | scraper.pipeline:run_scrape:89 | Search query: cabinet kinesitherapie Rabat

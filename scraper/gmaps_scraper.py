@@ -27,8 +27,8 @@ class GMapsScraper:
         # Remove known unwanted special characters (e.g., '', non-printable, etc.)
         if not text:
             return ""
-        # Remove '' and any similar private use unicode chars
-        cleaned = re.sub(r'[\uE000-\uF8FF\uF0000-\uFFFFD\u100000-\u10FFFD\u25A0]', '', text)
+        # Remove PUA chars, geometric shape icons and symbol dingbats used by Google Maps icon fonts
+        cleaned = re.sub(r'[\uE000-\uF8FF\u2580-\u27FF]', '', text)
         # Remove any leading/trailing whitespace and redundant spaces
         cleaned = re.sub(r'\s+', ' ', cleaned).strip()
         return cleaned
@@ -400,11 +400,16 @@ class GMapsScraper:
                     continue
                 items = group.locator('li, span.RcTBi')
                 item_count = await items.count()
-                values = []
+                values: list[str] = []
+                seen: set[str] = set()
                 for j in range(min(item_count, 20)):
                     txt = await items.nth(j).inner_text()
                     if txt and txt.strip():
-                        values.append(txt.strip())
+                        cleaned_item = GMapsScraper._clean_address(txt.strip())
+                        key = cleaned_item.lower()
+                        if cleaned_item and key not in seen:
+                            seen.add(key)
+                            values.append(cleaned_item)
                 if values:
                     about[label.strip()] = values
 
@@ -412,11 +417,16 @@ class GMapsScraper:
             if not about:
                 all_items = page.locator('div.iP2t7d li, div.LTs0Rc span, li.hpLkke')
                 item_count = await all_items.count()
-                misc_items = []
+                misc_items: list[str] = []
+                seen_misc: set[str] = set()
                 for i in range(min(item_count, 30)):
                     txt = await all_items.nth(i).inner_text()
                     if txt and txt.strip() and len(txt.strip()) > 1:
-                        misc_items.append(txt.strip())
+                        cleaned_item = GMapsScraper._clean_address(txt.strip())
+                        key = cleaned_item.lower()
+                        if cleaned_item and key not in seen_misc:
+                            seen_misc.add(key)
+                            misc_items.append(cleaned_item)
                 if misc_items:
                     about["details"] = misc_items
 
