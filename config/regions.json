@@ -1,0 +1,109 @@
+{
+  "country": "Morocco",
+  "query_templates": [
+    "cabinet kinesitherapie {ville}",
+    "centre amincissement {ville}",
+    "clinique kinesitherapie {ville}",
+    "centre de reeducation {ville}",
+    "reeducation fonctionnelle {ville}",
+    "centre kine {ville}"
+  ],
+  "regions": [
+    {
+      "region": "Casablanca-Settat",
+      "cities": [
+        {"name": "Casablanca", "lat": 33.5731, "lng": -7.5898},
+        {"name": "Mohammedia", "lat": 33.6835, "lng": -7.3843},
+        {"name": "Settat", "lat": 33.0010, "lng": -7.6166}
+      ]
+    },
+    {
+      "region": "Rabat-Sale-Kenitra",
+      "cities": [
+        {"name": "Rabat", "lat": 34.0209, "lng": -6.8416},
+        {"name": "Sale", "lat": 34.0331, "lng": -6.7985},
+        {"name": "Kenitra", "lat": 34.2610, "lng": -6.5802}
+      ]
+    },
+    {
+      "region": "Marrakech-Safi",
+      "cities": [
+        {"name": "Marrakech", "lat": 31.6295, "lng": -7.9811},
+        {"name": "Safi", "lat": 32.2994, "lng": -9.2372},
+        {"name": "Essaouira", "lat": 31.5085, "lng": -9.7595}
+      ]
+    },
+    {
+      "region": "Fes-Meknes",
+      "cities": [
+        {"name": "Fes", "lat": 34.0181, "lng": -5.0078},
+        {"name": "Meknes", "lat": 33.8938, "lng": -5.5473},
+        {"name": "Ifrane", "lat": 33.5228, "lng": -5.1109}
+      ]
+    },
+    {
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "cities": [
+        {"name": "Tangier", "lat": 35.7595, "lng": -5.8340},
+        {"name": "Tetouan", "lat": 35.5889, "lng": -5.3626},
+        {"name": "Al Hoceima", "lat": 35.2470, "lng": -3.9371}
+      ]
+    },
+    {
+      "region": "Souss-Massa",
+      "cities": [
+        {"name": "Agadir", "lat": 30.4278, "lng": -9.5981},
+        {"name": "Taroudant", "lat": 30.4727, "lng": -8.8769},
+        {"name": "Tiznit", "lat": 29.6974, "lng": -9.7316}
+      ]
+    },
+    {
+      "region": "Oriental",
+      "cities": [
+        {"name": "Oujda", "lat": 34.6826, "lng": -1.9086},
+        {"name": "Nador", "lat": 35.1681, "lng": -2.9335},
+        {"name": "Berkane", "lat": 34.9200, "lng": -2.3200}
+      ]
+    },
+    {
+      "region": "Beni Mellal-Khenifra",
+      "cities": [
+        {"name": "Beni Mellal", "lat": 32.3373, "lng": -6.3498},
+        {"name": "Khenifra", "lat": 32.9398, "lng": -5.6678},
+        {"name": "Azilal", "lat": 31.9616, "lng": -6.5711}
+      ]
+    },
+    {
+      "region": "Draa-Tafilalet",
+      "cities": [
+        {"name": "Errachidia", "lat": 31.9314, "lng": -4.4242},
+        {"name": "Ouarzazate", "lat": 30.9335, "lng": -6.9370},
+        {"name": "Midelt", "lat": 32.6822, "lng": -4.7344}
+      ]
+    },
+    {
+      "region": "Guelmim-Oued Noun",
+      "cities": [
+        {"name": "Guelmim", "lat": 28.9884, "lng": -10.0574},
+        {"name": "Sidi Ifni", "lat": 29.3798, "lng": -10.1729},
+        {"name": "Tan-Tan", "lat": 28.4370, "lng": -11.1032}
+      ]
+    },
+    {
+      "region": "Laayoune-Sakia El Hamra",
+      "cities": [
+        {"name": "Laayoune", "lat": 27.1536, "lng": -13.2033},
+        {"name": "Boujdour", "lat": 26.1272, "lng": -14.4847},
+        {"name": "Tarfaya", "lat": 27.9390, "lng": -12.9260}
+      ]
+    },
+    {
+      "region": "Dakhla-Oued Ed-Dahab",
+      "cities": [
+        {"name": "Dakhla", "lat": 23.6848, "lng": -15.9570},
+        {"name": "Bir Gandouz", "lat": 22.7300, "lng": -14.5300},
+        {"name": "Aousserd", "lat": 22.5522, "lng": -14.3308}
+      ]
+    }
+  ]
+}

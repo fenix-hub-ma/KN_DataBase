@@ -1,0 +1,54 @@
+2026-05-14 10:35:50 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 10:39:20 | WARNING  | scraper.pipeline:run_scrape:115 | Skipping failed place: https://www.google.com/maps/place/Cabinet+Kin%C3%A9+espoir+%D8%B9%D9%8A%D8%A7%D8%AF%D8%A9+%D8%AA%D8%B1%D9%88%D9%8A%D8%B6+%D8%B7%D8%A8%D9%8A+%D9%81%D9%8A+%D8%A8%D9%88%D8%B4%D8%B9%D9%8A%D8%A8+%D8%AF%D9%83%D8%A7%D9%84%D9%8A%E2%80%AD/data=!4m7!3m6!1s0xda7cd5e00f9f98b:0xd01491d04b303fb4!8m2!3d33.5665725!4d-7.5872252!16s%2Fg%2F11x7ngl4lt!19sChIJi_n5AF7Npw0RtD8wS9CRFNA?authuser=0&hl=fr&rclk=1 | Browser.new_context: Target page, context or browser has been closed
+2026-05-14 10:39:57 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 10:41:14 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 10:43:17 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 10:45:44 | INFO     | scraper.pipeline:run_scrape:131 | Deduplication by place_id
+2026-05-14 10:45:44 | INFO     | scraper.pipeline:run_scrape:133 | Fuzzy deduplication name+address
+2026-05-14 10:50:10 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 10:52:51 | INFO     | scraper.pipeline:run_scrape:131 | Deduplication by place_id
+2026-05-14 10:52:51 | INFO     | scraper.pipeline:run_scrape:133 | Fuzzy deduplication name+address
+2026-05-14 10:53:11 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 10:54:39 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 10:56:52 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 10:58:44 | INFO     | scraper.pipeline:run_scrape:132 | Deduplication by place_id
+2026-05-14 10:58:44 | INFO     | scraper.pipeline:run_scrape:134 | Fuzzy deduplication name+address
+2026-05-14 11:04:43 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 11:13:41 | INFO     | scraper.pipeline:run_scrape:80 | Search query: centre amincissement Casablanca
+2026-05-14 11:18:50 | INFO     | scraper.pipeline:run_scrape:80 | Search query: cabinet kinesitherapie Settat
+2026-05-14 11:20:08 | INFO     | scraper.pipeline:run_scrape:151 | Deduplication by place_id
+2026-05-14 11:20:08 | INFO     | scraper.pipeline:run_scrape:153 | Fuzzy deduplication name+address
+2026-05-14 11:31:45 | INFO     | scraper.pipeline:run_scrape:84 | Search query: cabinet kinesitherapie Settat
+2026-05-14 11:33:57 | INFO     | scraper.pipeline:run_scrape:84 | Search query: centre amincissement Settat
+2026-05-14 11:34:35 | INFO     | scraper.pipeline:run_scrape:84 | Search query: clinique kinesitherapie Settat
+2026-05-14 11:34:59 | INFO     | scraper.pipeline:run_scrape:84 | Search query: centre de reeducation Settat
+2026-05-14 11:36:13 | INFO     | scraper.pipeline:run_scrape:159 | Deduplication by place_id
+2026-05-14 11:36:13 | INFO     | scraper.pipeline:run_scrape:161 | Fuzzy deduplication name+address
+2026-05-14 11:38:46 | INFO     | scraper.pipeline:run_scrape:84 | Search query: cabinet kinesitherapie Fes
+2026-05-14 11:42:06 | INFO     | scraper.pipeline:run_scrape:84 | Search query: cabinet kinesitherapie Kenitra
+2026-05-14 12:43:20 | INFO     | scraper.pipeline:run_scrape:85 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 12:58:07 | INFO     | scraper.pipeline:run_scrape:85 | Search query: cabinet kinesitherapie Errachidia
+2026-05-14 13:00:34 | INFO     | scraper.pipeline:run_scrape:85 | Search query: centre amincissement Errachidia
+2026-05-14 13:01:32 | INFO     | scraper.pipeline:run_scrape:85 | Search query: clinique kinesitherapie Errachidia
+2026-05-14 13:01:55 | INFO     | scraper.pipeline:run_scrape:85 | Search query: centre de reeducation Errachidia
+2026-05-14 13:02:41 | INFO     | scraper.pipeline:run_scrape:160 | Deduplication by place_id
+2026-05-14 13:02:41 | INFO     | scraper.pipeline:run_scrape:162 | Fuzzy deduplication name+address
+2026-05-14 13:14:58 | INFO     | scraper.pipeline:run_scrape:85 | Search query: cabinet kinesitherapie Marrakech
+2026-05-14 13:20:27 | INFO     | scraper.pipeline:run_scrape:160 | Deduplication by place_id
+2026-05-14 13:20:27 | INFO     | scraper.pipeline:run_scrape:162 | Fuzzy deduplication name+address
+2026-05-14 13:33:23 | INFO     | scraper.pipeline:run_scrape:89 | Search query: cabinet kinesitherapie Azilal
+2026-05-14 13:34:12 | INFO     | scraper.pipeline:run_scrape:168 | Deduplication by place_id
+2026-05-14 13:34:12 | INFO     | scraper.pipeline:run_scrape:170 | Fuzzy deduplication name+address
+2026-05-14 13:45:48 | INFO     | scraper.pipeline:run_scrape:89 | Search query: cabinet kinesitherapie Midelt
+2026-05-14 13:46:47 | INFO     | scraper.pipeline:run_scrape:169 | Deduplication by place_id
+2026-05-14 13:46:47 | INFO     | scraper.pipeline:run_scrape:171 | Fuzzy deduplication name+address
+2026-05-14 14:13:45 | INFO     | scraper.pipeline:run_scrape:89 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 14:15:02 | INFO     | scraper.pipeline:run_scrape:89 | Search query: centre amincissement Casablanca
+2026-05-14 14:16:31 | INFO     | scraper.pipeline:run_scrape:169 | Deduplication by place_id
+2026-05-14 14:16:31 | INFO     | scraper.pipeline:run_scrape:171 | Fuzzy deduplication name+address
+2026-05-14 15:02:26 | INFO     | scraper.pipeline:run_scrape:89 | Search query: cabinet kinesitherapie Casablanca
+2026-05-14 15:03:25 | INFO     | scraper.pipeline:run_scrape:89 | Search query: centre amincissement Casablanca
+2026-05-14 15:09:21 | INFO     | scraper.pipeline:run_scrape:169 | Deduplication by place_id
+2026-05-14 15:09:21 | INFO     | scraper.pipeline:run_scrape:171 | Fuzzy deduplication name+address
+2026-05-14 15:30:06 | INFO     | scraper.pipeline:run_scrape:89 | Search query: cabinet kinesitherapie Errachidia
+2026-05-14 15:30:30 | INFO     | scraper.pipeline:run_scrape:89 | Search query: centre amincissement Errachidia

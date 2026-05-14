@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KPlus - Detail Lead</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --ink: #1a1a2e;
+      --accent: #0f3460;
+      --accent-light: #16537e;
+      --ok: #0ea47a;
+      --warn: #dc2626;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      font-size: 13px;
+      min-height: 100vh;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    /* Nav */
+    .topbar {
+      background: var(--accent);
+      height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-brand { color: #fff; font-size: 14px; font-weight: 700; }
+    .topbar-nav { display: flex; gap: 2px; margin-left: 24px; }
+    .topbar-nav a {
+      color: rgba(255,255,255,.6); text-decoration: none; font-size: 12px; font-weight: 500;
+      padding: 6px 14px; border-radius: 6px; transition: all .15s; display: flex; align-items: center; gap: 6px;
+    }
+    .topbar-nav a:hover { color: rgba(255,255,255,.9); background: rgba(255,255,255,.08); }
+    .topbar-nav a.active { color: #fff; background: rgba(255,255,255,.15); font-weight: 600; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      background: rgba(255,255,255,.12); border: 0; color: #fff; padding: 5px 12px;
+      border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; gap: 5px; transition: background .15s;
+    }
+    .back-btn:hover { background: rgba(255,255,255,.2); }
+
+    /* Content */
+    .content { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+    /* Hero */
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+    .hero-name { font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+    .hero-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .hero-rating {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fef9c3; padding: 4px 12px; border-radius: 14px;
+      font-size: 12px; font-weight: 600; color: #92400e;
+    }
+    .hero-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .badge {
+      font-size: 10px; padding: 3px 10px; border-radius: 12px;
+      font-weight: 600; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .badge.green { background: #dcfce7; color: #166534; }
+    .badge.blue { background: #dbeafe; color: #1e40af; }
+    .badge.gray { background: #f3f4f6; color: #6b7280; }
+    .badge.red { background: #fee2e2; color: #991b1b; }
+
+    /* Contact Grid */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .c-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color .15s, transform .1s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .c-card:hover { border-color: var(--accent); }
+    .c-card.clickable { cursor: pointer; }
+    .c-card.clickable:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .c-card.active { border-left: 3px solid var(--ok); }
+    .c-card.inactive { opacity: .55; }
+    .c-card i { font-size: 16px; width: 22px; text-align: center; }
+    .c-card .c-label { font-size: 9px; text-transform: uppercase; color: var(--muted); letter-spacing: .3px; font-weight: 600; }
+    .c-card .c-value { font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-card .c-value a { color: var(--accent); text-decoration: none; }
+    .c-card .c-value a:hover { text-decoration: underline; }
+
+    /* Check Phone */
+    .check-btn {
+      background: var(--accent); color: #fff; border: 0; border-radius: 6px;
+      padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s;
+      margin-bottom: 14px;
+    }
+    .check-btn:hover { opacity: .85; }
+    .check-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* Sections */
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .grid-2col { grid-template-columns: 1fr; } }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .section-head {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #f9fafb;
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .section-body { padding: 12px 14px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+    .info-item { font-size: 12px; }
+    .info-item .il { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .3px; font-weight: 600; }
+    .info-item .iv { font-weight: 500; }
+    .info-item .iv a { color: var(--accent); text-decoration: none; }
+
+    /* About */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .about-card {
+      padding: 8px 10px; background: #f9fafb; border-radius: 6px;
+    }
+    .about-card .ak { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 3px; }
+    .about-card .av { font-size: 11px; color: #374151; }
+
+    /* Photos */
+    .photos-gallery { display: flex; gap: 8px; flex-wrap: wrap; }
+    .photos-gallery img {
+      width: 140px; height: 100px; object-fit: cover; border-radius: 6px;
+      border: 1px solid var(--border); cursor: pointer; transition: transform .12s;
+    }
+    .photos-gallery img:hover { transform: scale(1.03); }
+
+    /* Reviews */
+    .review-item {
+      border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 8px;
+    }
+    .review-item .r-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .review-item .r-author { font-weight: 600; font-size: 11px; }
+    .review-item .r-date { font-size: 10px; color: var(--muted); }
+    .review-item .r-stars { color: #f59e0b; font-size: 12px; margin-bottom: 3px; }
+    .review-item .r-text { font-size: 11px; color: #374151; line-height: 1.5; }
+    .review-item .r-reply {
+      margin-top: 6px; padding: 6px 8px; background: #f0fdf4;
+      border-left: 3px solid var(--ok); border-radius: 3px; font-size: 10px; color: #065f46;
+    }
+
+    .loading { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="topbar-brand"><i class="fa-solid fa-database"></i> KPlus</span>
+  <nav class="topbar-nav">
+    <a href="/"><i class="fa-solid fa-magnifying-glass"></i> Scraping</a>
+    <a href="/extractions"><i class="fa-solid fa-table"></i> Extractions</a>
+  </nav>
+  <div class="topbar-right">
+    <button class="back-btn" onclick="history.back()"><i class="fa-solid fa-arrow-left"></i> Retour</button>
+  </div>
+</header>
+
+<div class="content" id="content">
+  <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Chargement...</div>
+</div>
+
+<script>
+const leadId = {{ lead_id }};
+
+async function loadLead() {
+  const res = await fetch(`/api/leads/${leadId}`);
+  const data = await res.json();
+  if (!data.ok) { document.getElementById('content').innerHTML = '<div class="loading">Lead non trouve</div>'; return; }
+  renderDetail(data.lead);
+}
+
+function renderDetail(lead) {
+  let html = '';
+
+  // Hero
+  html += `<div class="hero">`;
+  html += `<div class="hero-name">${lead.nom_cabinet || 'Sans nom'}</div>`;
+  html += `<div class="hero-sub">${[lead.adresse, lead.ville, lead.region].filter(Boolean).join(' · ') || 'Adresse non disponible'}</div>`;
+  if (lead.note_google != null) {
+    const stars = '\u2605'.repeat(Math.round(lead.note_google)) + '\u2606'.repeat(5-Math.round(lead.note_google));
+    html += `<span class="hero-rating">${stars} ${lead.note_google}/5 <span style="color:#6b7280;font-weight:400;margin-left:4px;">(${lead.nb_avis || 0} avis)</span></span>`;
+  }
+  html += `<div class="hero-badges">`;
+  if (lead.has_photo) html += `<span class="badge green"><i class="fa-solid fa-camera"></i> Photos</span>`;
+  if (lead.has_online_booking) html += `<span class="badge blue"><i class="fa-solid fa-calendar-check"></i> Reservation</span>`;
+  if (lead.categorie) html += `<span class="badge gray">${lead.categorie}</span>`;
+  if (lead.statut_ouverture) html += `<span class="badge ${lead.statut_ouverture.toLowerCase().includes('ouvert')?'green':'red'}">${lead.statut_ouverture}</span>`;
+  html += `</div></div>`;
+
+  // Contact Grid
+  html += `<div class="contact-grid">`;
+  const phone = lead.telephone;
+  html += phone
+    ? `<a class="c-card active clickable" href="tel:${phone}"><i class="fa-solid fa-phone" style="color:#0ea47a;"></i><div><div class="c-label">Telephone</div><div class="c-value">${phone}</div></div></a>`
+    : `<div class="c-card inactive"><i class="fa-solid fa-phone" style="color:#0ea47a;"></i><div><div class="c-label">Telephone</div><div class="c-value">\u2014</div></div></div>`;
+  const email = lead.email;
+  html += email
+    ? `<a class="c-card active clickable" href="mailto:${email}"><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i><div><div class="c-label">Email</div><div class="c-value">${email}</div></div></a>`
+    : `<div class="c-card inactive"><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i><div><div class="c-label">Email</div><div class="c-value">\u2014</div></div></div>`;
+  const site = lead.site_web;
+  html += site
+    ? `<a class="c-card active clickable" href="${site}" target="_blank"><i class="fa-solid fa-globe" style="color:#f59e0b;"></i><div><div class="c-label">Site Web</div><div class="c-value">${site.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]}</div></div></a>`
+    : `<div class="c-card inactive"><i class="fa-solid fa-globe" style="color:#f59e0b;"></i><div><div class="c-label">Site Web</div><div class="c-value">\u2014</div></div></div>`;
+  const ps = lead.phone_services || {};
+  const waNum = phone ? phone.replace(/[^0-9]/g,'') : '';
+  if (ps.whatsapp && waNum) {
+    html += `<a class="c-card active clickable" href="https://wa.me/${waNum}" target="_blank"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i><div><div class="c-label">WhatsApp</div><div class="c-value"><i class="fa-solid fa-check" style="color:var(--ok);"></i> Ouvrir le chat</div></div></a>`;
+  } else {
+    html += `<div class="c-card inactive"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i><div><div class="c-label">WhatsApp</div><div class="c-value">${ps.whatsapp===false?'<i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non detecte':'\u2014 Non verifie'}</div></div></div>`;
+  }
+  if (ps.telegram && waNum) {
+    html += `<a class="c-card active clickable" href="https://t.me/${waNum}" target="_blank"><i class="fa-brands fa-telegram" style="color:#0088cc;"></i><div><div class="c-label">Telegram</div><div class="c-value"><i class="fa-solid fa-check" style="color:var(--ok);"></i> Ouvrir le chat</div></div></a>`;
+  } else {
+    html += `<div class="c-card inactive"><i class="fa-brands fa-telegram" style="color:#0088cc;"></i><div><div class="c-label">Telegram</div><div class="c-value">${ps.telegram===false?'<i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non detecte':'\u2014 Non verifie'}</div></div></div>`;
+  }
+  if (ps.viber !== undefined) {
+    const viberLink = waNum ? `viber://chat?number=%2B${waNum}` : '#';
+    html += ps.viber && waNum
+      ? `<a class="c-card active clickable" href="${viberLink}" target="_blank"><i class="fa-solid fa-phone-volume" style="color:#7360f2;"></i><div><div class="c-label">Viber</div><div class="c-value"><i class="fa-solid fa-check" style="color:var(--ok);"></i> Ouvrir le chat</div></div></a>`
+      : `<div class="c-card inactive"><i class="fa-solid fa-phone-volume" style="color:#7360f2;"></i><div><div class="c-label">Viber</div><div class="c-value"><i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non detecte</div></div></div>`;
+  }
+  if (lead.instagram) html += `<a class="c-card active clickable" href="${lead.instagram}" target="_blank"><i class="fa-brands fa-instagram" style="color:#e4405f;"></i><div><div class="c-label">Instagram</div><div class="c-value">Profil</div></div></a>`;
+  if (lead.facebook) html += `<a class="c-card active clickable" href="${lead.facebook}" target="_blank"><i class="fa-brands fa-facebook" style="color:#1877f2;"></i><div><div class="c-label">Facebook</div><div class="c-value">Page</div></div></a>`;
+  html += `</div>`;
+
+  // Check Phone Button
+  if (lead.telephone && ps.whatsapp === undefined) {
+    html += `<button class="check-btn" id="checkPhoneBtn" onclick="checkPhone('${lead.telephone}')"><i class="fa-brands fa-whatsapp"></i> Verifier WhatsApp / Telegram</button>`;
+  }
+
+  // Two-column grid
+  html += `<div class="grid-2col">`;
+  // Location
+  html += `<div class="section"><div class="section-head"><i class="fa-solid fa-location-dot"></i> Localisation</div><div class="section-body"><div class="info-grid">`;
+  [['Adresse', lead.adresse], ['Ville', lead.ville], ['Region', lead.region],
+   ['Coords', (lead.latitude&&lead.longitude)?`${lead.latitude}, ${lead.longitude}`:'-'],
+   ['Google Maps', lead.url_gmaps?`<a href="${lead.url_gmaps}" target="_blank">Ouvrir</a>`:'-'],
+   ['Place ID', lead.place_id||'-']].forEach(([l,v]) => {
+    html += `<div class="info-item"><div class="il">${l}</div><div class="iv">${v||'-'}</div></div>`;
+  });
+  html += `</div></div></div>`;
+  // Business
+  html += `<div class="section"><div class="section-head"><i class="fa-solid fa-building"></i> Activite</div><div class="section-body"><div class="info-grid">`;
+  [['Horaires', lead.horaires||'-'], ['Reservation', lead.has_online_booking?'Oui':'Non'],
+   ['Categorie', lead.categorie||'-'], ['Source', lead.source_query||'-'],
+   ['Date scraping', lead.date_scraping||'-'], ['Sur GMaps', lead.date_ajout_gmaps||'-']].forEach(([l,v]) => {
+    html += `<div class="info-item"><div class="il">${l}</div><div class="iv">${v}</div></div>`;
+  });
+  html += `</div></div></div>`;
+  html += `</div>`;
+
+  // About
+  const ap = lead.a_propos || {};
+  if (Object.keys(ap).length) {
+    html += `<div class="section" style="margin-bottom:14px;"><div class="section-head"><i class="fa-solid fa-info-circle"></i> A propos</div><div class="section-body"><div class="about-grid">`;
+    Object.entries(ap).forEach(([k, v]) => {
+      html += `<div class="about-card"><div class="ak">${k}</div>`;
+      if (Array.isArray(v)) html += v.map(x => `<div class="av">\u2022 ${x}</div>`).join('');
+      else html += `<div class="av">${v}</div>`;
+      html += `</div>`;
+    });
+    html += `</div></div></div>`;
+  }
+
+  // Photos
+  if (lead.photo_urls && lead.photo_urls.length) {
+    html += `<div class="section" style="margin-bottom:14px;"><div class="section-head"><i class="fa-solid fa-images"></i> Photos (${lead.photo_urls.length})</div><div class="section-body"><div class="photos-gallery">`;
+    lead.photo_urls.forEach(u => { html += `<img src="${u}" onclick="window.open('${u}','_blank')">`; });
+    html += `</div></div></div>`;
+  }
+
+  // Reviews
+  if (lead.reviews && lead.reviews.length) {
+    html += `<div class="section" style="margin-bottom:14px;"><div class="section-head"><i class="fa-solid fa-comments"></i> Avis (${lead.reviews.length})</div><div class="section-body">`;
+    lead.reviews.slice(0, 10).forEach(r => {
+      const stars = r.rating ? '\u2605'.repeat(Math.round(r.rating)) + '\u2606'.repeat(5-Math.round(r.rating)) : '';
+      html += `<div class="review-item"><div class="r-head"><span class="r-author">${r.author||'Anonyme'}</span><span class="r-date">${r.date||''}</span></div>`;
+      html += `<div class="r-stars">${stars}</div>`;
+      if (r.text) html += `<div class="r-text">${r.text}</div>`;
+      if (r.owner_reply) html += `<div class="r-reply"><strong>Reponse:</strong> ${r.owner_reply}</div>`;
+      html += `</div>`;
+    });
+    if (lead.reviews.length > 10) html += `<div style="text-align:center;padding:8px;font-size:11px;color:var(--muted);">+ ${lead.reviews.length - 10} autres avis</div>`;
+    html += `</div></div>`;
+  }
+
+  document.getElementById('content').innerHTML = html;
+}
+
+async function checkPhone(phone) {
+  const btn = document.getElementById('checkPhoneBtn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verification en cours...'; }
+  try {
+    const res = await fetch(`/api/leads/${leadId}/check_phone`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ phone, services: ['whatsapp', 'telegram'] })
+    });
+    const data = await res.json();
+    if (data.ok) { loadLead(); }
+    else { if (btn) btn.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Erreur'; }
+  } catch(e) {
+    if (btn) btn.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Erreur';
+  }
+}
+
+loadLead();
+</script>
+</body>
+</html>

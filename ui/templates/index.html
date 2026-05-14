@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KPlus - Lead Generation</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --ink: #1a1a2e;
+      --accent: #0f3460;
+      --accent-light: #16537e;
+      --accent-2: #e94560;
+      --ok: #0ea47a;
+      --ok-light: #d4f5eb;
+      --warn: #d63031;
+      --muted: #6c7a89;
+      --border: #e2e8f0;
+      --shadow: 0 4px 24px rgba(0,0,0,.06);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      padding: .7rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(0,0,0,.15);
+    }
+    .topbar h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: -.3px; }
+    .topbar .status-pill {
+      background: rgba(255,255,255,.15);
+      padding: .25rem .7rem;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 500;
+    }
+    .topbar .status-pill.active { background: var(--ok); }
+    /* Layout */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1rem;
+      padding: 1rem;
+      max-width: 1700px;
+      margin: 0 auto;
+      min-height: calc(100vh - 52px);
+    }
+    @media (max-width: 1100px) { .app-layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: .7rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fafbfc;
+    }
+    .card-header h2 { font-size: .9rem; font-weight: 700; color: var(--accent); }
+    .card-body { padding: .8rem 1rem; }
+    /* Left panel */
+    .left-panel { display: flex; flex-direction: column; gap: 1rem; }
+    .leads-wrap { flex: 1; overflow: auto; max-height: calc(100vh - 160px); }
+    #leadsTable { width: 100%; border-collapse: collapse; font-size: .78rem; }
+    #leadsTable th {
+      position: sticky; top: 0; z-index: 2;
+      background: var(--accent); color: #fff;
+      padding: .5rem .4rem; text-align: left; font-weight: 600; font-size: .72rem; text-transform: uppercase; letter-spacing: .3px;
+    }
+    #leadsTable td { padding: .45rem .4rem; border-bottom: 1px solid #f1f3f5; }
+    #leadsTable tr { cursor: pointer; transition: background .15s; }
+    #leadsTable tr:hover td { background: var(--ok-light); }
+    .badge { background: var(--accent-2); color: #fff; border-radius: 20px; padding: .15rem .55rem; font-size: .7rem; font-weight: 700; }
+    /* Right panel */
+    .right-panel { display: flex; flex-direction: column; gap: .8rem; }
+    .controls-row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+    .controls-row input[type="text"] {
+      flex: 1; min-width: 120px; border: 1px solid var(--border); border-radius: 8px;
+      padding: .4rem .6rem; font-size: .8rem; outline: none; transition: border .2s;
+    }
+    .controls-row input[type="text"]:focus { border-color: var(--accent); }
+    .btn {
+      border: 0; border-radius: 8px; padding: .42rem .7rem; font-weight: 600; font-size: .78rem;
+      cursor: pointer; transition: transform .1s, opacity .2s; display: inline-flex; align-items: center; gap: .3rem;
+    }
+    .btn:active { transform: scale(.96); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-test { background: var(--ok); color: #fff; }
+    .btn-danger { background: var(--warn); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink); }
+    .btn-download { background: var(--accent-2); color: #fff; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .check-label { display: flex; align-items: center; gap: .25rem; font-size: .75rem; color: var(--muted); cursor: pointer; }
+    .check-label input { accent-color: var(--accent); }
+    /* Regions */
+    .regions-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: .4rem; max-height: 28vh; overflow: auto; padding: .3rem 0;
+    }
+    .region-card {
+      border: 1px solid var(--border); border-radius: 8px; padding: .4rem .5rem; background: #fafbfc;
+      transition: box-shadow .2s;
+    }
+    .region-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .region-card .r-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .25rem; }
+    .region-card .r-head label { font-size: .76rem; font-weight: 600; }
+    .region-card .r-toggle { font-size: .65rem; padding: .15rem .35rem; border-radius: 4px; background: var(--border); border: 0; cursor: pointer; }
+    .city-list { display: flex; flex-wrap: wrap; gap: .15rem .5rem; max-height: 60px; overflow: auto; }
+    .city-list label { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+    /* Progress & Log */
+    .progress-bar { height: 6px; border-radius: 3px; background: #e9ecef; overflow: hidden; margin: .5rem 0; }
+    .progress-bar .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ok), #34d399); transition: width .3s; }
+    #log {
+      background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: .5rem .6rem;
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; font-size: .68rem;
+      max-height: 140px; overflow: auto; line-height: 1.5;
+    }
+    .stat-row { display: flex; gap: 1rem; font-size: .75rem; color: var(--muted); padding: .3rem 0; }
+    .stat-row strong { color: var(--ink); }
+    /* Detail Page (full overlay) */
+    .detail-overlay { display:none; position:fixed; inset:0; z-index:2000; background:var(--bg); overflow:auto; }
+    .detail-overlay.open { display:block; }
+    .detail-topbar {
+      background: var(--accent); color: #fff; padding: .6rem 1.2rem;
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10;
+    }
+    .detail-topbar h2 { font-size: 1rem; font-weight: 700; }
+    .detail-topbar .back-btn { background: rgba(255,255,255,.15); border:0; color:#fff; padding:.3rem .7rem; border-radius:6px; cursor:pointer; font-size:.8rem; }
+    .detail-topbar .back-btn:hover { background: rgba(255,255,255,.25); }
+    .detail-content { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+    .detail-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 1rem; box-shadow: var(--shadow); }
+    .detail-section .sec-head { padding: .6rem 1rem; border-bottom: 1px solid var(--border); background: #fafbfc; font-weight: 700; font-size: .85rem; color: var(--accent); display:flex; align-items:center; gap:.4rem; }
+    .detail-section .sec-body { padding: .8rem 1rem; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .8rem; }
+    .info-item { font-size: .8rem; }
+    .info-item .label { color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .3px; margin-bottom: .1rem; }
+    .info-item .value { font-weight: 500; }
+    .info-item .value a { color: var(--accent); text-decoration: none; }
+    .info-item .value a:hover { text-decoration: underline; }
+    .photos-gallery { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .photos-gallery img { width: 200px; height: 160px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; transition: transform .2s; }
+    .photos-gallery img:hover { transform: scale(1.04); box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+    .review-item { border: 1px solid var(--border); border-radius: 8px; padding: .6rem; margin-bottom: .5rem; }
+    .review-item .r-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .3rem; }
+    .review-item .r-author { font-weight: 600; font-size: .8rem; }
+    .review-item .r-date { font-size: .7rem; color: var(--muted); }
+    .review-item .r-stars { color: #f59e0b; font-size: .85rem; }
+    .review-item .r-text { font-size: .78rem; color: #374151; line-height: 1.5; }
+    .review-item .r-reply { margin-top: .4rem; padding: .4rem .6rem; background: #f0fdf4; border-left: 3px solid var(--ok); border-radius: 4px; font-size: .75rem; color: #065f46; }
+    .empty-state { text-align: center; padding: 2rem; color: var(--muted); font-size: .82rem; }
+    /* Select all bar */
+    .select-bar { display: flex; gap: .5rem; align-items: center; margin-bottom: .4rem; }
+    .select-bar button { font-size: .7rem; padding: .2rem .4rem; }
+    /* Map */
+    .map-container { width: 100%; height: 260px; border-radius: 8px; margin-bottom: .6rem; border: 1px solid var(--border); z-index: 0; }
+    .view-toggle { display: flex; gap: .3rem; }
+    .view-toggle button { font-size: .68rem; padding: .2rem .5rem; border-radius: 4px; border: 1px solid var(--border); background: #fff; cursor: pointer; transition: background .15s, color .15s; }
+    .view-toggle button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .marker-selected { filter: hue-rotate(120deg); }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<header class="topbar">
+  <h1>KPlus Lead Generation</h1>
+  <nav style="display:flex;gap:.8rem;align-items:center;">
+    <a href="/" style="color:rgba(255,255,255,.95);text-decoration:none;font-size:.82rem;font-weight:500;padding:.3rem .6rem;border-radius:6px;background:rgba(255,255,255,.2);">Scraping</a>
+    <a href="/extractions" style="color:rgba(255,255,255,.8);text-decoration:none;font-size:.82rem;font-weight:500;padding:.3rem .6rem;border-radius:6px;">Extractions</a>
+    <div class="status-pill" id="statusPill">Inactif</div>
+  </nav>
+</header>
+
+<div class="app-layout">
+  <!-- LEFT: Results -->
+  <div class="left-panel">
+    <div class="card" style="flex:1;display:flex;flex-direction:column;">
+      <div class="card-header">
+        <h2>Leads collectes <span class="badge" id="badgeCount">0</span></h2>
+        <button class="btn btn-download" id="downloadBtn" style="display:none;">Telecharger Excel</button>
+      </div>
+      <div class="leads-wrap">
+        <table id="leadsTable">
+          <thead><tr><th>#</th><th>Nom Cabinet</th><th>Ville</th><th>Telephone</th><th>Note</th><th>Avis</th><th>Site</th></tr></thead>
+          <tbody id="leadsBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">Aucun resultat. Selectionnez des villes et lancez le scraping.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Controls -->
+  <div class="right-panel">
+    <!-- Actions Card -->
+    <div class="card">
+      <div class="card-header"><h2>Configuration</h2></div>
+      <div class="card-body">
+        <div class="controls-row" style="margin-bottom:.5rem;">
+          <input id="customQuery" type="text" placeholder="Query personnalisee (optionnel)">
+        </div>
+
+        <!-- Mode & Visibility -->
+        <div class="controls-row" style="margin-bottom:.6rem;flex-wrap:wrap;gap:.4rem .8rem;">
+          <label class="check-label"><input id="headedCheck" type="checkbox"> Navigateur visible</label>
+          <label class="check-label"><input id="testModeCheck" type="checkbox" onchange="document.getElementById('testMaxLeads').disabled=!this.checked"> Mode test</label>
+          <label class="check-label">
+            Max leads (test):
+            <input id="testMaxLeads" type="number" min="1" max="100" value="10" disabled
+              style="width:50px;border:1px solid var(--border);border-radius:4px;padding:.2rem .3rem;font-size:.75rem;margin-left:.2rem;">
+          </label>
+        </div>
+
+        <!-- Limits -->
+        <div class="controls-row" style="margin-bottom:.6rem;flex-wrap:wrap;gap:.4rem .8rem;">
+          <label class="check-label">
+            Max avis/lead:
+            <input id="maxReviews" type="number" min="0" max="200" value="10"
+              style="width:50px;border:1px solid var(--border);border-radius:4px;padding:.2rem .3rem;font-size:.75rem;margin-left:.2rem;">
+          </label>
+          <label class="check-label">
+            Max resultats/recherche:
+            <input id="maxResultsPerQuery" type="number" min="5" max="100" value="20"
+              style="width:50px;border:1px solid var(--border);border-radius:4px;padding:.2rem .3rem;font-size:.75rem;margin-left:.2rem;">
+          </label>
+        </div>
+
+        <!-- Delays (anti-detection) -->
+        <div class="controls-row" style="margin-bottom:.6rem;flex-wrap:wrap;gap:.4rem .8rem;">
+          <span style="font-size:.72rem;font-weight:600;color:var(--muted);">Delai entre actions (sec):</span>
+          <label class="check-label">
+            Min:
+            <input id="delayMin" type="number" min="0.5" max="15" step="0.5" value="1.5"
+              style="width:55px;border:1px solid var(--border);border-radius:4px;padding:.2rem .3rem;font-size:.75rem;margin-left:.2rem;">
+          </label>
+          <label class="check-label">
+            Max:
+            <input id="delayMax" type="number" min="1" max="30" step="0.5" value="4"
+              style="width:55px;border:1px solid var(--border);border-radius:4px;padding:.2rem .3rem;font-size:.75rem;margin-left:.2rem;">
+          </label>
+          <label class="check-label">
+            Timeout page (sec):
+            <input id="pageTimeout" type="number" min="10" max="120" step="5" value="30"
+              style="width:55px;border:1px solid var(--border);border-radius:4px;padding:.2rem .3rem;font-size:.75rem;margin-left:.2rem;">
+          </label>
+        </div>
+
+        <!-- Phone verification -->
+        <div class="controls-row" style="margin-bottom:.6rem;flex-wrap:wrap;gap:.4rem .8rem;padding:.5rem;background:var(--bg);border-radius:6px;border:1px solid var(--border);">
+          <label class="check-label"><input id="checkPhoneEnabled" type="checkbox"> Verifier telephone</label>
+          <label class="check-label"><input id="phoneWhatsApp" type="checkbox" checked disabled> WhatsApp</label>
+          <label class="check-label"><input id="phoneTelegram" type="checkbox" checked disabled> Telegram</label>
+          <label class="check-label"><input id="phoneViber" type="checkbox" disabled> Viber</label>
+        </div>
+        <script>
+          document.getElementById('checkPhoneEnabled').addEventListener('change', function() {
+            const enabled = this.checked;
+            document.getElementById('phoneWhatsApp').disabled = !enabled;
+            document.getElementById('phoneTelegram').disabled = !enabled;
+            document.getElementById('phoneViber').disabled = !enabled;
+          });
+        </script>
+
+        <div class="controls-row">
+          <button class="btn btn-primary" id="startBtn">Lancer le scraping</button>
+          <button class="btn btn-test" id="testBtn" title="Test rapide: 1 ville, leads limites">Test rapide</button>
+          <button class="btn btn-danger" id="stopBtn">Stop</button>
+          <button class="btn btn-outline" id="resetBtn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regions Card -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Zones cibles</h2>
+        <div style="display:flex;gap:.6rem;align-items:center;">
+          <div class="view-toggle">
+            <button id="viewMapBtn" class="active">Carte</button>
+            <button id="viewListBtn">Liste</button>
+          </div>
+          <div class="select-bar">
+            <button class="btn btn-outline" id="selectAllBtn">Tout cocher</button>
+            <button class="btn btn-outline" id="deselectAllBtn">Tout decocher</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="mapContainer" class="map-container"></div>
+        <div id="selectedSummary" style="padding:.4rem 0;font-size:.75rem;color:var(--muted);min-height:1.4em;">Cliquez sur les marqueurs pour selectionner des villes</div>
+        <div class="regions-grid" id="regionsGrid" style="display:none;">
+          {% for region in config.regions %}
+          <div class="region-card">
+            <div class="r-head">
+              <label><input type="checkbox" class="region-check" value="{{ region.region }}"> {{ region.region }}</label>
+              <button class="r-toggle" type="button">+/-</button>
+            </div>
+            <div class="city-list">
+              {% for city in region.cities %}
+              <label><input type="checkbox" class="city-check" value="{{ city.name }}"> {{ city.name }}</label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="card">
+      <div class="card-header"><h2>Progression</h2></div>
+      <div class="card-body">
+        <div class="stat-row">
+          <span>Etat: <strong id="statusText">inactif</strong></span>
+          <span>Leads: <strong id="leadCount">0</strong></span>
+        </div>
+        <div class="progress-bar"><div class="fill" id="progressBar"></div></div>
+        <pre id="log"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Page (Full Screen Overlay) -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-topbar">
+    <h2 id="detailTitle">-</h2>
+    <button class="back-btn" id="detailBack">← Retour a la liste</button>
+  </div>
+  <div class="detail-content" id="detailContent"></div>
+</div>
+
+<script>
+const logBox = document.getElementById('log');
+const statusText = document.getElementById('statusText');
+const statusPill = document.getElementById('statusPill');
+const leadCountEl = document.getElementById('leadCount');
+const progressBar = document.getElementById('progressBar');
+const downloadBtn = document.getElementById('downloadBtn');
+const leadsBody = document.getElementById('leadsBody');
+const badgeCount = document.getElementById('badgeCount');
+const emptyState = document.getElementById('emptyState');
+const detailOverlay = document.getElementById('detailOverlay');
+const detailTitle = document.getElementById('detailTitle');
+const detailContent = document.getElementById('detailContent');
+let leadIdx = 0;
+const leadsStore = [];
+
+// Detail page
+document.getElementById('detailBack').addEventListener('click', () => detailOverlay.classList.remove('open'));
+
+function setStatus(text, active) {
+  statusText.textContent = text;
+  statusPill.textContent = text;
+  statusPill.classList.toggle('active', !!active);
+}
+
+function appendLog(msg) { logBox.textContent += msg + '\n'; logBox.scrollTop = logBox.scrollHeight; }
+function fmtTs(ts) { if (!ts) return ''; return new Date(ts*1000).toLocaleTimeString(); }
+
+function showDetail(idx) {
+  const lead = leadsStore[idx];
+  if (!lead) return;
+  detailTitle.textContent = lead.nom_cabinet || 'Sans nom';
+
+  let html = '';
+
+  // Info Section
+  html += `<div class="detail-section"><div class="sec-head">&#x1f4cb; Informations generales</div><div class="sec-body"><div class="info-grid">`;
+  const infoFields = [
+    ['Nom', lead.nom_cabinet],
+    ['Adresse', lead.adresse],
+    ['Ville', lead.ville],
+    ['Region', lead.region],
+    ['Telephone', lead.telephone],
+    ['Note Google', lead.note_google != null ? `${lead.note_google} / 5` : '-'],
+    ['Nombre d\'avis', lead.nb_avis],
+    ['Statut', lead.statut_ouverture || '-'],
+  ];
+  infoFields.forEach(([label, val]) => {
+    html += `<div class="info-item"><div class="label">${label}</div><div class="value">${val || '-'}</div></div>`;
+  });
+  html += `</div></div></div>`;
+
+  // Phone Services Section
+  const ps = lead.phone_services || {};
+  if (Object.keys(ps).length > 0) {
+    html += `<div class="detail-section"><div class="sec-head">&#x1f4f1; Services de communication</div><div class="sec-body"><div class="info-grid">`;
+    const serviceIcons = {whatsapp: '🟢 WhatsApp', telegram: '🔵 Telegram', viber: '🟣 Viber'};
+    Object.entries(ps).forEach(([svc, found]) => {
+      const icon = found ? '✅' : '❌';
+      html += `<div class="info-item"><div class="label">${serviceIcons[svc] || svc}</div><div class="value">${icon} ${found ? 'Detecte' : 'Non detecte'}</div></div>`;
+    });
+    html += `</div></div></div>`;
+  }
+
+  // Links Section
+  html += `<div class="detail-section"><div class="sec-head">&#x1f517; Liens & Presence digitale</div><div class="sec-body"><div class="info-grid">`;
+  const linkFields = [
+    ['Site web', lead.site_web ? `<a href="${lead.site_web}" target="_blank">${lead.site_web}</a>` : 'Aucun'],
+    ['Google Maps', lead.url_gmaps ? `<a href="${lead.url_gmaps}" target="_blank">Voir sur Maps</a>` : '-'],
+    ['Reservation en ligne', lead.has_online_booking ? '✓ Oui' : '✗ Non'],
+    ['Photos', lead.has_photo ? '✓ Oui' : '✗ Non'],
+    ['Coordonnees', (lead.latitude && lead.longitude) ? `${lead.latitude}, ${lead.longitude}` : '-'],
+    ['Place ID', lead.place_id || '-'],
+  ];
+  linkFields.forEach(([label, val]) => {
+    html += `<div class="info-item"><div class="label">${label}</div><div class="value">${val}</div></div>`;
+  });
+  html += `</div></div></div>`;
+
+  // Photos Section
+  if (lead.photo_urls && lead.photo_urls.length > 0) {
+    html += `<div class="detail-section"><div class="sec-head">&#x1f4f7; Photos (${lead.photo_urls.length})</div><div class="sec-body"><div class="photos-gallery">`;
+    lead.photo_urls.forEach(url => {
+      html += `<img src="${url}" alt="Photo" onclick="window.open('${url}','_blank')">`;
+    });
+    html += `</div></div></div>`;
+  }
+
+  // Reviews Section
+  if (lead.reviews && lead.reviews.length > 0) {
+    html += `<div class="detail-section"><div class="sec-head">&#x1f4ac; Avis clients (${lead.reviews.length})</div><div class="sec-body">`;
+    lead.reviews.forEach(r => {
+      const stars = r.rating ? '★'.repeat(Math.round(r.rating)) + '☆'.repeat(5 - Math.round(r.rating)) : '';
+      html += `<div class="review-item">`;
+      html += `<div class="r-header"><span class="r-author">${r.author || 'Anonyme'}</span><span class="r-date">${r.date || ''}</span></div>`;
+      html += `<div class="r-stars">${stars}</div>`;
+      if (r.text) html += `<div class="r-text">${r.text}</div>`;
+      if (r.owner_reply) html += `<div class="r-reply"><strong>Reponse du proprietaire:</strong> ${r.owner_reply}</div>`;
+      html += `</div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  // À propos Section
+  if (lead.a_propos && Object.keys(lead.a_propos).length > 0) {
+    html += `<div class="detail-section"><div class="sec-head">&#x1f4c4; A propos</div><div class="sec-body">`;
+    Object.entries(lead.a_propos).forEach(([key, values]) => {
+      html += `<div style="margin-bottom:.6rem;"><strong style="font-size:.78rem;color:var(--accent);">${key}</strong>`;
+      if (Array.isArray(values)) {
+        html += `<ul style="margin:.2rem 0 0 1rem;font-size:.76rem;color:#374151;">`;
+        values.forEach(v => { html += `<li>${v}</li>`; });
+        html += `</ul>`;
+      } else {
+        html += `<p style="font-size:.76rem;color:#374151;margin:.2rem 0 0;">${values}</p>`;
+      }
+      html += `</div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  // Meta Section
+  html += `<div class="detail-section"><div class="sec-head">&#x1f50d; Metadonnees</div><div class="sec-body"><div class="info-grid">`;
+  html += `<div class="info-item"><div class="label">Categorie</div><div class="value">${lead.categorie || '-'}</div></div>`;
+  html += `<div class="info-item"><div class="label">Sur Google Maps depuis</div><div class="value">${lead.date_ajout_gmaps || '-'}</div></div>`;
+  html += `<div class="info-item"><div class="label">Source query</div><div class="value">${lead.source_query || '-'}</div></div>`;
+  html += `<div class="info-item"><div class="label">Date scraping</div><div class="value">${lead.date_scraping || '-'}</div></div>`;
+  html += `</div></div></div>`;
+
+  detailContent.innerHTML = html;
+  detailOverlay.classList.add('open');
+}
+
+function addLeadRow(lead) {
+  const idx = leadsStore.length;
+  leadsStore.push(lead);
+  leadIdx++;
+  emptyState.style.display = 'none';
+  const tr = document.createElement('tr');
+  tr.onclick = () => showDetail(idx);
+  const ratingColor = lead.note_google >= 4 ? 'color:#0ea47a' : lead.note_google >= 3 ? 'color:#f59e0b' : 'color:#ef4444';
+  tr.innerHTML = `<td>${leadIdx}</td><td><strong>${lead.nom_cabinet||'-'}</strong></td><td>${lead.ville||'-'}</td><td>${lead.telephone||'-'}</td><td style="${ratingColor};font-weight:600">${lead.note_google!=null?lead.note_google:'-'}</td><td>${lead.nb_avis!=null?lead.nb_avis:'-'}</td><td>${lead.site_web?'<span style="color:var(--ok)">✓</span>':'<span style="color:#ccc">—</span>'}</td>`;
+  leadsBody.prepend(tr);
+  badgeCount.textContent = leadIdx;
+}
+
+function selectedValues(sel) { return [...document.querySelectorAll(sel)].filter(e=>e.checked).map(e=>e.value); }
+
+// Region toggles
+document.querySelectorAll('.r-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const card = btn.closest('.region-card');
+    const boxes = card.querySelectorAll('.city-check');
+    const regionBox = card.querySelector('.region-check');
+    const on = [...boxes].some(c=>!c.checked);
+    boxes.forEach(c=>c.checked=on);
+    regionBox.checked = on;
+  });
+});
+
+// Region checkbox syncs cities
+document.querySelectorAll('.region-check').forEach(rc => {
+  rc.addEventListener('change', () => {
+    const card = rc.closest('.region-card');
+    card.querySelectorAll('.city-check').forEach(c => c.checked = rc.checked);
+  });
+});
+
+// Select All / Deselect All
+document.getElementById('selectAllBtn').addEventListener('click', () => {
+  document.querySelectorAll('.region-check, .city-check').forEach(c => c.checked = true);
+});
+document.getElementById('deselectAllBtn').addEventListener('click', () => {
+  document.querySelectorAll('.region-check, .city-check').forEach(c => c.checked = false);
+});
+
+// Start full scrape
+async function startScrape(testMode) {
+  downloadBtn.style.display = 'none';
+  progressBar.style.width = '0%';
+  leadsBody.innerHTML = '';
+  leadIdx = 0;
+  leadsStore.length = 0;
+  badgeCount.textContent = '0';
+  emptyState.style.display = 'block';
+
+  // Get selected cities: from checkboxes OR from map markers (fallback)
+  let selectedCities = selectedValues('.city-check');
+  if (!selectedCities.length && typeof markers !== 'undefined') {
+    // Read from map markers directly
+    Object.values(markers).forEach(m => {
+      if (m.isSelected) selectedCities.push(m.cityName);
+    });
+    // Also sync checkboxes for consistency
+    if (selectedCities.length) {
+      document.querySelectorAll('.city-check').forEach(cb => {
+        cb.checked = selectedCities.includes(cb.value);
+      });
+    }
+  }
+
+  // Get selected regions from the selected cities
+  let selectedRegions = selectedValues('.region-check');
+  if (!selectedRegions.length && selectedCities.length && typeof markers !== 'undefined') {
+    const regionSet = new Set();
+    Object.values(markers).forEach(m => { if (m.isSelected) regionSet.add(m.regionName); });
+    selectedRegions = [...regionSet];
+  }
+
+  const payload = {
+    regions: selectedRegions,
+    cities: selectedCities,
+    custom_query: document.getElementById('customQuery').value.trim(),
+    headless: !document.getElementById('headedCheck').checked,
+    test_mode: testMode || document.getElementById('testModeCheck').checked,
+    test_max_leads: parseInt(document.getElementById('testMaxLeads').value) || 10,
+    max_reviews: parseInt(document.getElementById('maxReviews').value) || 10,
+    max_results_per_query: parseInt(document.getElementById('maxResultsPerQuery').value) || 20,
+    delay_min: parseFloat(document.getElementById('delayMin').value) || 1.5,
+    delay_max: parseFloat(document.getElementById('delayMax').value) || 4.0,
+    page_timeout: parseInt(document.getElementById('pageTimeout').value) || 30,
+    check_phone: document.getElementById('checkPhoneEnabled').checked,
+    phone_services: (() => {
+      const s = [];
+      if (document.getElementById('phoneWhatsApp').checked) s.push('whatsapp');
+      if (document.getElementById('phoneTelegram').checked) s.push('telegram');
+      if (document.getElementById('phoneViber').checked) s.push('viber');
+      return s.length ? s : ['whatsapp', 'telegram'];
+    })(),
+  };
+
+  if (!payload.cities.length) {
+    appendLog('Erreur: selectionnez au moins une ville. (Cliquez sur les marqueurs verts sur la carte ou cochez en vue Liste)');
+    return;
+  }
+
+  appendLog(`Villes selectionnees: ${payload.cities.join(', ')}`);
+
+  const res = await fetch('/start', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const data = await res.json();
+  if (!data.ok) { appendLog('Erreur: '+(data.error||'?')); return; }
+  setStatus('Execution...', true);
+  appendLog('Scraping demarre' + (payload.test_mode ? ` (MODE TEST - ${payload.test_max_leads} leads max)` : '') + `. Delai: ${payload.delay_min}-${payload.delay_max}s`);
+}
+
+document.getElementById('startBtn').addEventListener('click', () => startScrape(false));
+document.getElementById('testBtn').addEventListener('click', () => startScrape(true));
+document.getElementById('stopBtn').addEventListener('click', async () => { await fetch('/stop',{method:'POST'}); appendLog('Stop demande.'); });
+document.getElementById('resetBtn').addEventListener('click', async () => { await fetch('/reset',{method:'POST'}); appendLog('Reset.'); setStatus('inactif', false); });
+downloadBtn.addEventListener('click', () => { window.location.href = '/export'; });
+
+// SSE
+const sse = new EventSource('/stream');
+sse.onopen = () => appendLog('[SSE] connecte');
+sse.onmessage = (evt) => {
+  const e = JSON.parse(evt.data);
+  const p = e.ts ? `[${fmtTs(e.ts)}] ` : '';
+  if (e.type==='worker_started') { setStatus('Execution...', true); appendLog(`${p}Worker | headless=${e.headless}`); }
+  if (e.type==='started') appendLog(`${p}Jobs: ${e.total_jobs} | checkpoint: ${e.checkpoint_count}`);
+  if (e.type==='search_stage') {
+    if (e.stage==='goto_start') appendLog(`${p}→ ${e.query}`);
+    if (e.stage==='scroll_tick' && e.tick % 5 === 0) appendLog(`${p}Scroll ${e.tick}/${e.max_scrolls} (${e.anchors})`);
+    if (e.stage==='scroll_end_of_list') appendLog(`${p}Fin liste: ${e.anchors}`);
+    if (e.stage==='scroll_stable_break') appendLog(`${p}Stable: ${e.anchors}`);
+    if (e.stage==='collect_done') appendLog(`${p}Collecte: ${e.unique_urls} URLs`);
+  }
+  if (e.type==='job_started') { setStatus(`${e.region} / ${e.city}`, true); appendLog(`${p}> ${e.query}`); }
+  if (e.type==='lead_detail') { addLeadRow(e.lead); leadCountEl.textContent = e.total; }
+  if (e.type==='lead') leadCountEl.textContent = e.leads;
+  if (e.type==='job_done') { const pct=e.total_jobs?Math.round(e.done_jobs/e.total_jobs*100):0; progressBar.style.width=pct+'%'; appendLog(`${p}Done ${e.done_jobs}/${e.total_jobs}`); }
+  if (e.type==='stopped') { setStatus('Stoppe', false); appendLog(`${p}Arrete.`); }
+  if (e.type==='error') { setStatus('Erreur', false); appendLog(`${p}ERR: ${e.message}`); }
+  if (e.type==='finished') { setStatus('Termine', false); appendLog(`${p}Termine: ${e.leads} leads`); }
+  if (e.type==='phase') { setStatus(e.name, true); appendLog(`${p}Phase: ${e.name}`); }
+  if (e.type==='phone_check') { appendLog(`${p}📱 Tel ${e.checked}/${e.total}: ${e.phone} → ${Object.entries(e.services||{}).map(([k,v])=>`${k}:${v?'✓':'✗'}`).join(' ')}`); }
+  if (e.type==='export_ready') { appendLog(`${p}Export pret!`); downloadBtn.style.display='inline-flex'; }
+  if (e.type==='stopping') setStatus('Arret...', true);
+  if (e.type==='idle') { setStatus('inactif', false); appendLog(`${p}Idle.`); }
+};
+sse.onerror = () => appendLog('[SSE] deconnecte, reconnexion...');
+
+// ---- Interactive Map ----
+const citiesData = [
+  {% for region in config.regions %}
+    {% for city in region.cities %}
+    { name: "{{ city.name }}", lat: {{ city.lat }}, lng: {{ city.lng }}, region: "{{ region.region }}" },
+    {% endfor %}
+  {% endfor %}
+];
+
+const map = L.map('mapContainer').setView([31.5, -7.5], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap',
+  maxZoom: 12
+}).addTo(map);
+
+const markers = {};
+const defaultIcon = L.icon({ iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png', iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png', shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png', iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34] });
+const selectedIcon = new L.DivIcon({
+  html: '<div style="background:#0ea47a;width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);"></div>',
+  className: '',
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
+  popupAnchor: [0, -14]
+});
+
+function updateSelectedSummary() {
+  const selected = [];
+  document.querySelectorAll('.city-check').forEach(cb => { if (cb.checked) selected.push(cb.value); });
+  const el = document.getElementById('selectedSummary');
+  if (selected.length === 0) {
+    el.innerHTML = '<span style="color:var(--warn);">Aucune ville selectionnee</span> — Cliquez sur les marqueurs ou passez en vue Liste';
+  } else {
+    el.innerHTML = `<strong style="color:var(--ok);">${selected.length} ville(s) selectionnee(s):</strong> ${selected.join(', ')}`;
+  }
+}
+
+citiesData.forEach(city => {
+  const marker = L.marker([city.lat, city.lng], { icon: defaultIcon }).addTo(map);
+  marker.bindTooltip(city.name, { direction: 'top', offset: [0, -36] });
+  marker.cityName = city.name;
+  marker.regionName = city.region;
+  marker.isSelected = false;
+  marker.on('click', () => {
+    marker.isSelected = !marker.isSelected;
+    marker.setIcon(marker.isSelected ? selectedIcon : defaultIcon);
+    // Sync checkbox
+    const allChecks = document.querySelectorAll('.city-check');
+    allChecks.forEach(cb => {
+      if (cb.value === city.name) cb.checked = marker.isSelected;
+    });
+    syncRegionCheck(city.region);
+    updateSelectedSummary();
+  });
+  markers[city.name] = marker;
+});
+
+function syncRegionCheck(regionName) {
+  const regionCards = document.querySelectorAll('.region-card');
+  regionCards.forEach(card => {
+    const rc = card.querySelector('.region-check');
+    if (rc && rc.value === regionName) {
+      const cities = card.querySelectorAll('.city-check');
+      rc.checked = [...cities].every(c => c.checked);
+    }
+  });
+}
+
+function syncMapFromCheckboxes() {
+  document.querySelectorAll('.city-check').forEach(cb => {
+    const m = markers[cb.value];
+    if (m) { m.isSelected = cb.checked; m.setIcon(cb.checked ? selectedIcon : defaultIcon); }
+  });
+  updateSelectedSummary();
+}
+
+// Sync when checkboxes change
+document.addEventListener('change', (e) => {
+  if (e.target.classList.contains('city-check') || e.target.classList.contains('region-check')) {
+    setTimeout(syncMapFromCheckboxes, 10);
+  }
+});
+
+// Override select all / deselect all to sync map
+const origSelectAll = document.getElementById('selectAllBtn');
+const origDeselectAll = document.getElementById('deselectAllBtn');
+origSelectAll.addEventListener('click', () => setTimeout(syncMapFromCheckboxes, 20));
+origDeselectAll.addEventListener('click', () => setTimeout(syncMapFromCheckboxes, 20));
+
+// View toggle (Map / List)
+const viewMapBtn = document.getElementById('viewMapBtn');
+const viewListBtn = document.getElementById('viewListBtn');
+const mapDiv = document.getElementById('mapContainer');
+const regionsGrid = document.getElementById('regionsGrid');
+
+viewMapBtn.addEventListener('click', () => {
+  mapDiv.style.display = 'block';
+  regionsGrid.style.display = 'none';
+  document.getElementById('selectedSummary').style.display = 'block';
+  viewMapBtn.classList.add('active');
+  viewListBtn.classList.remove('active');
+  setTimeout(() => { map.invalidateSize(); syncMapFromCheckboxes(); }, 100);
+});
+viewListBtn.addEventListener('click', () => {
+  mapDiv.style.display = 'none';
+  regionsGrid.style.display = 'grid';
+  document.getElementById('selectedSummary').style.display = 'block';
+  viewListBtn.classList.add('active');
+  viewMapBtn.classList.remove('active');
+  updateSelectedSummary();
+});
+
+// Invalidate map size after first render
+setTimeout(() => map.invalidateSize(), 200);
+</script>
+</body>
+</html>

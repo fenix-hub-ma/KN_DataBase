@@ -1,0 +1,6 @@
+http://www.kinecalifornie.com/	HTTPStatusError	Client error '429 Too Many Requests' for url 'https://kinecalifornie.com/'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+http://www.kineoceanic.com/	ConnectError	[Errno 11001] getaddrinfo failed
+https://www.kinesitherapeute-marrakech.ma/	ConnectError	[Errno 11001] getaddrinfo failed
+https://massages-casablanca.com/arko-prestige/	HTTPStatusError	Client error '406 Not Acceptable' for url 'https://massages-casablanca.com/arko-prestige/'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/406

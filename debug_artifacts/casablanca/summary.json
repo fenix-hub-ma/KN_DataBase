@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "query": "cabinet kinesitherapie Casablanca",
+  "challenge_detected": false,
+  "anchors_detected": 52,
+  "unique_urls_sampled": 50,
+  "rolling_counts": [
+    16,
+    22,
+    30,
+    38,
+    44,
+    52
+  ],
+  "url": "https://www.google.com/maps/search/cabinet+kinesitherapie+Casablanca/@33.5731,-7.5898,13z?entry=ttu&g_ep=EgoyMDI2MDUxMS4wIKXMDSoASAFQAw%3D%3D"
+}
