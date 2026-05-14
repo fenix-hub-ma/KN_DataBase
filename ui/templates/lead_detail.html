@@ -1,160 +1,104 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KPlus - Detail Lead</title>
+  <title>KPlus – CRM Lead</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --ink: #1a1a2e;
-      --accent: #0f3460;
-      --accent-light: #16537e;
-      --ok: #0ea47a;
-      --warn: #dc2626;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --radius: 8px;
+      --bg: #f3f4f6; --card: #ffffff; --ink: #1a1a2e;
+      --accent: #0f3460; --accent-light: #16537e;
+      --ok: #0ea47a; --warn: #dc2626; --muted: #6b7280;
+      --border: #e5e7eb; --radius: 8px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
-      color: var(--ink);
-      background: var(--bg);
-      font-size: 13px;
-      min-height: 100vh;
-    }
+    body { font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; color: var(--ink); background: var(--bg); font-size: 13px; min-height: 100vh; }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
 
-    /* Nav */
-    .topbar {
-      background: var(--accent);
-      height: 44px;
-      display: flex;
-      align-items: center;
-      padding: 0 16px;
-      gap: 16px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
+    /* ── Topbar ── */
+    .topbar { background: var(--accent); height: 44px; display: flex; align-items: center; padding: 0 16px; gap: 16px; position: sticky; top: 0; z-index: 100; }
     .topbar-brand { color: #fff; font-size: 14px; font-weight: 700; }
     .topbar-nav { display: flex; gap: 2px; margin-left: 24px; }
-    .topbar-nav a {
-      color: rgba(255,255,255,.6); text-decoration: none; font-size: 12px; font-weight: 500;
-      padding: 6px 14px; border-radius: 6px; transition: all .15s; display: flex; align-items: center; gap: 6px;
-    }
+    .topbar-nav a { color: rgba(255,255,255,.6); text-decoration: none; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 6px; transition: all .15s; display: flex; align-items: center; gap: 6px; }
     .topbar-nav a:hover { color: rgba(255,255,255,.9); background: rgba(255,255,255,.08); }
-    .topbar-nav a.active { color: #fff; background: rgba(255,255,255,.15); font-weight: 600; }
     .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-    .back-btn {
-      background: rgba(255,255,255,.12); border: 0; color: #fff; padding: 5px 12px;
-      border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600;
-      display: flex; align-items: center; gap: 5px; transition: background .15s;
-    }
+    .back-btn { background: rgba(255,255,255,.12); border: 0; color: #fff; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 5px; transition: background .15s; }
     .back-btn:hover { background: rgba(255,255,255,.2); }
 
-    /* Content */
-    .content { max-width: 900px; margin: 0 auto; padding: 16px; }
+    /* ── Content ── */
+    .content { max-width: 1024px; margin: 0 auto; padding: 16px; }
 
-    /* Hero */
-    .hero {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px 24px;
-      margin-bottom: 14px;
-    }
-    .hero-name { font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
-    .hero-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .hero-rating {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: #fef9c3; padding: 4px 12px; border-radius: 14px;
-      font-size: 12px; font-weight: 600; color: #92400e;
-    }
+    /* ── Hero ── */
+    .hero { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 14px; transition: border-left-color .2s; }
+    .hero.s-new       { border-left-color: #fde047; }
+    .hero.s-contacted { border-left-color: #60a5fa; }
+    .hero.s-demo      { border-left-color: #4ade80; }
+    .hero.s-lost      { border-left-color: #f87171; }
+    .hero-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+    .hero-name { font-size: 20px; font-weight: 800; color: var(--ink); }
+    .hero-crm-controls { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+    .crm-field { display: flex; flex-direction: column; gap: 2px; }
+    .crm-label { font-size: 9px; text-transform: uppercase; font-weight: 700; color: var(--muted); letter-spacing: .4px; }
+    .status-select, .assign-select { border: 1.5px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; outline: none; transition: border-color .15s, background .15s; background: var(--card); color: var(--ink); min-width: 128px; }
+    .status-select:focus, .assign-select:focus { border-color: var(--accent); }
+    .status-select.s-new       { background: #fef9c3; color: #92400e; border-color: #fde047; }
+    .status-select.s-contacted { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .status-select.s-demo      { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .status-select.s-lost      { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .hero-sub { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+    .hero-rating { display: inline-flex; align-items: center; gap: 6px; background: #fef9c3; padding: 4px 12px; border-radius: 14px; font-size: 12px; font-weight: 600; color: #92400e; }
     .hero-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-    .badge {
-      font-size: 10px; padding: 3px 10px; border-radius: 12px;
-      font-weight: 600; display: inline-flex; align-items: center; gap: 4px;
-    }
+    .badge { font-size: 10px; padding: 3px 10px; border-radius: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
     .badge.green { background: #dcfce7; color: #166534; }
-    .badge.blue { background: #dbeafe; color: #1e40af; }
-    .badge.gray { background: #f3f4f6; color: #6b7280; }
-    .badge.red { background: #fee2e2; color: #991b1b; }
+    .badge.blue  { background: #dbeafe; color: #1e40af; }
+    .badge.gray  { background: #f3f4f6; color: #6b7280; }
+    .badge.red   { background: #fee2e2; color: #991b1b; }
 
-    /* Contact Grid */
-    .contact-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .c-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: border-color .15s, transform .1s;
-      text-decoration: none;
-      color: inherit;
-    }
+    /* ── Contact Grid ── */
+    .contact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 900px) { .contact-grid { grid-template-columns: repeat(2, 1fr); } }
+    .c-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; align-items: center; gap: 10px; transition: border-color .15s, transform .1s; text-decoration: none; color: inherit; }
     .c-card:hover { border-color: var(--accent); }
     .c-card.clickable { cursor: pointer; }
     .c-card.clickable:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-    .c-card.active { border-left: 3px solid var(--ok); }
+    .c-card.active   { border-left: 3px solid var(--ok); }
     .c-card.inactive { opacity: .55; }
     .c-card i { font-size: 16px; width: 22px; text-align: center; }
     .c-card .c-label { font-size: 9px; text-transform: uppercase; color: var(--muted); letter-spacing: .3px; font-weight: 600; }
     .c-card .c-value { font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .c-card .c-value a { color: var(--accent); text-decoration: none; }
     .c-card .c-value a:hover { text-decoration: underline; }
-    .chat-action {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: var(--ok); color: #fff; padding: 3px 10px;
-      border-radius: 10px; font-size: 11px; font-weight: 700;
-    }
+    .add-link { color: var(--accent); font-size: 11px; font-weight: 700; border-bottom: 1px dashed var(--accent); cursor: pointer; }
+    .chat-action { display: inline-flex; align-items: center; gap: 5px; background: var(--ok); color: #fff; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; }
 
-    /* Check Phone */
-    .check-btn {
-      background: var(--accent); color: #fff; border: 0; border-radius: 6px;
-      padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s;
-      margin-bottom: 14px;
-    }
+    /* ── Quick Action Bar ── */
+    .quick-action-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
+    .qa-spacer { flex: 1; }
+    .qa-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 7px; font-size: 12px; font-weight: 700; border: none; cursor: pointer; text-decoration: none; transition: opacity .15s, transform .1s; white-space: nowrap; }
+    .qa-btn:hover { opacity: .87; transform: translateY(-1px); }
+    .qa-btn.call     { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .qa-btn.whatsapp { background: #25d366; color: #fff; }
+
+    /* ── Check Phone ── */
+    .check-btn { background: #f3f4f6; color: var(--ink); border: 1px solid var(--border); border-radius: 7px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background .15s; }
+    .check-btn:hover { background: #e5e7eb; }
     .check-btn:hover { opacity: .85; }
     .check-btn:disabled { opacity: .5; cursor: not-allowed; }
 
-    /* Sections */
+    /* ── Two-column layout ── */
+    .detail-wrapper { display: flex; gap: 16px; align-items: flex-start; }
+    .main-col { flex: 1; min-width: 0; }
+    .sales-sidebar { width: 272px; flex-shrink: 0; position: sticky; top: 60px; max-height: calc(100vh - 76px); overflow-y: auto; scrollbar-width: thin; }
+    @media (max-width: 820px) { .detail-wrapper { flex-direction: column; } .sales-sidebar { width: 100%; position: static; max-height: none; } }
+
+    /* ── Info cards ── */
     .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; align-items: stretch; }
-    @media (max-width: 640px) { .grid-2col { grid-template-columns: 1fr; } }
-    .section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      display: flex;
-      flex-direction: column;
-    }
-    .section-head {
-      padding: 8px 14px;
-      border-bottom: 1px solid var(--border);
-      background: #f9fafb;
-      font-weight: 700;
-      font-size: 11px;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: .3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border-radius: var(--radius) var(--radius) 0 0;
-    }
+    @media (max-width: 560px) { .grid-2col { grid-template-columns: 1fr; } }
+    .section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; }
+    .section-head { padding: 8px 14px; border-bottom: 1px solid var(--border); background: #f9fafb; font-weight: 700; font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: .3px; display: flex; align-items: center; gap: 6px; border-radius: var(--radius) var(--radius) 0 0; }
     .section-body { padding: 12px 14px; flex: 1; }
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
     .info-item { font-size: 12px; }
@@ -162,39 +106,58 @@
     .info-item .iv { font-weight: 500; }
     .info-item .iv a { color: var(--accent); text-decoration: none; }
 
-    /* About */
+    /* ── About ── */
     .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .about-card {
-      padding: 8px 10px; background: #f9fafb; border-radius: 6px;
-    }
+    .about-card { padding: 8px 10px; background: #f9fafb; border-radius: 6px; }
     .about-card .ak { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 3px; }
     .about-card .av { font-size: 11px; color: #374151; }
 
-    /* Photos */
-    .photos-gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 8px;
-    }
-    .photos-gallery img {
-      width: 100%; height: 100px; object-fit: cover; border-radius: 6px;
-      border: 1px solid var(--border); cursor: pointer; transition: transform .12s;
-    }
+    /* ── Accordion ── */
+    .accordion-btn { width: 100%; text-align: left; background: #f3f4f6; border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 6px; justify-content: space-between; margin-top: 10px; transition: background .15s; }
+    .accordion-btn:hover { background: #e9eaec; }
+    .accordion-body-wrap { display: none; margin-top: 6px; }
+    .accordion-body-wrap.open { display: block; }
+
+    /* ── Photos ── */
+    .photos-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .photos-gallery img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; transition: transform .12s; }
     .photos-gallery img:hover { transform: scale(1.03); }
 
-    /* Reviews */
-    .review-item {
-      border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 8px;
-    }
+    /* ── Reviews ── */
+    .review-item { border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 8px; }
     .review-item .r-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
     .review-item .r-author { font-weight: 600; font-size: 11px; }
     .review-item .r-date { font-size: 10px; color: var(--muted); }
     .review-item .r-stars { color: #f59e0b; font-size: 12px; margin-bottom: 3px; }
     .review-item .r-text { font-size: 11px; color: #374151; line-height: 1.5; }
-    .review-item .r-reply {
-      margin-top: 6px; padding: 6px 8px; background: #f0fdf4;
-      border-left: 3px solid var(--ok); border-radius: 3px; font-size: 10px; color: #065f46;
-    }
+    .review-item .r-reply { margin-top: 6px; padding: 6px 8px; background: #f0fdf4; border-left: 3px solid var(--ok); border-radius: 3px; font-size: 10px; color: #065f46; }
+
+    /* ── Sales Sidebar ── */
+    .sp-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+    .sp-head { padding: 8px 12px; border-bottom: 1px solid var(--border); background: #f9fafb; font-weight: 700; font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; display: flex; align-items: center; gap: 6px; }
+    .sp-body { padding: 12px; }
+    .notes-textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 12px; resize: vertical; min-height: 90px; font-family: inherit; color: var(--ink); outline: none; transition: border-color .15s; line-height: 1.55; background: #fafafa; }
+    .notes-textarea:focus { border-color: var(--accent); background: #fff; }
+    .save-note-btn { margin-top: 8px; width: 100%; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 7px 0; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: opacity .15s; }
+    .save-note-btn:hover { opacity: .85; }
+
+    /* ── Timeline ── */
+    .timeline { display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+    .schedule { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; }
+    .sch-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 6px; border-radius: 4px; }
+    .sch-row.today { background: #fef3c7; font-weight: 700; }
+    .sch-day { color: var(--ink); text-transform: capitalize; }
+    .sch-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .sch-time.closed { color: #dc2626; font-weight: 600; }
+    .tl-item { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid #f3f4f6; }
+    .tl-item:last-child { border-bottom: 0; }
+    .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 3px; flex-shrink: 0; }
+    .tl-dot.note     { background: #f59e0b; }
+    .tl-dot.whatsapp { background: #25d366; }
+    .tl-dot.status   { background: #8b5cf6; }
+    .tl-dot.call     { background: #0ea47a; }
+    .tl-text { font-size: 11px; color: #374151; line-height: 1.4; }
+    .tl-date { font-size: 9px; color: var(--muted); margin-top: 1px; }
 
     .loading { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
   </style>
@@ -218,123 +181,312 @@
 
 <script>
 const leadId = {{ lead_id }};
+const CRM_KEY = `kplus_crm_${leadId}`;
 
-async function loadLead() {
-  const res = await fetch(`/api/leads/${leadId}`);
-  const data = await res.json();
-  if (!data.ok) { document.getElementById('content').innerHTML = '<div class="loading">Lead non trouve</div>'; return; }
-  renderDetail(data.lead);
+// ── CRM localStorage helpers ──────────────────────────────────
+function getCrm() { try { return JSON.parse(localStorage.getItem(CRM_KEY)) || {}; } catch { return {}; } }
+function saveCrm(patch) { const n = Object.assign({}, getCrm(), patch); localStorage.setItem(CRM_KEY, JSON.stringify(n)); return n; }
+function fmtToday() { return new Date().toLocaleDateString('fr-FR'); }
+function fmtDate(s) {
+  if (!s) return '';
+  try {
+    const d = new Date(s);
+    if (isNaN(d)) return s;
+    return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  } catch { return s; }
+}
+function shortId(s) {
+  if (!s) return '';
+  return s.length > 18 ? s.slice(0, 14) + '…' : s;
+}
+function formatHoraires(s) {
+  if (!s) return '';
+  const cleaned = cleanText(s);
+  if (!cleaned) return '';
+  const parts = cleaned.split('|').map(p => p.trim()).filter(Boolean);
+  if (!parts.length) return esc(cleaned);
+  // Order Monday → Sunday
+  const order = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  const todayIdx = (new Date().getDay() + 6) % 7; // 0 = Monday
+  const rows = parts.map(p => {
+    // "Jeudi 10:00–19:00" or "Dimanche Fermé"
+    const m = p.match(/^(\S+)\s+(.+)$/);
+    const day = m ? m[1] : p;
+    const time = m ? m[2] : '';
+    const dayKey = day.toLowerCase().replace(/[^a-zéèê]/g, '');
+    const isClosed = /ferm/i.test(time);
+    return { day, time, dayKey, isClosed, idx: order.indexOf(dayKey) };
+  }).sort((a, b) => (a.idx === -1 ? 99 : a.idx) - (b.idx === -1 ? 99 : b.idx));
+  return `<div class="schedule">` + rows.map(r =>
+    `<div class="sch-row${r.idx === todayIdx ? ' today' : ''}"><span class="sch-day">${esc(r.day)}</span><span class="sch-time${r.isClosed ? ' closed' : ''}">${esc(r.time) || '—'}</span></div>`
+  ).join('') + `</div>`;
+}
+const SOCIAL_HOST_RE = /(instagram\.com|facebook\.com|wa\.me|t\.me|whatsapp\.com|telegram\.me)/i;
+function isSocialUrl(u) { return u && SOCIAL_HOST_RE.test(u); }
+function addEvent(text, type) {
+  const h = getCrm().history || [];
+  h.unshift({ date: fmtToday(), text, type: type || 'default' });
+  saveCrm({ history: h });
+}
+function initCrm(lead) {
+  const crm = getCrm();
+  if (crm.initialized) return crm;
+  const ps = lead.phone_services || {};
+  let dc = fmtToday();
+  try { if (lead.date_scraping) dc = new Date(lead.date_scraping).toLocaleDateString('fr-FR'); } catch {}
+  const h = [{ date: dc, text: 'Lead Créé', type: 'default' }];
+  if (ps.whatsapp === true) h.unshift({ date: dc, text: 'WhatsApp Vérifié ✓', type: 'whatsapp' });
+  return saveCrm({ initialized: true, status: 'new', assigned: '', notes: '', history: h });
 }
 
+// ── Text helpers ──────────────────────────────────────────────
 function cleanText(s) {
   if (!s) return '';
-  return String(s)
-    .replace(/[\uE000-\uF8FF\u2580-\u27FF]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return String(s).replace(/[\uE000-\uF8FF\u2580-\u27FF]/g, '').replace(/\s+/g, ' ').trim();
 }
 function isBlank(s) {
   if (!s) return true;
-  // blank if no alphanumeric or Arabic/accented chars remain after stripping punctuation
   return !String(s).replace(/[^a-zA-Z0-9\u00C0-\u024F\u0600-\u06FF]/g, '').trim();
 }
+function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
+// ── Junk A PROPOS filter ──────────────────────────────────────
+const JUNK_KEYS = ['relief', 'trafic', 'feux de for', 'satellite', 'bâtiments en 3d',
+  'bicyclette', 'photos de rue', 'calque globe', 'globe', 'terrain', 'itinéraire'];
+function isJunkKey(k) { return JUNK_KEYS.some(j => k.toLowerCase().includes(j)); }
+
+// ── CRM UI actions ────────────────────────────────────────────
+function setStatus(val) {
+  if (getCrm().status === val) return;
+  saveCrm({ status: val });
+  const sel = document.getElementById('statusSelect');
+  if (sel) sel.className = 'status-select s-' + val;
+  // Update hero left-border color
+  const hero = document.querySelector('.hero');
+  if (hero) hero.className = 'hero s-' + val;
+  const L = { new: 'Nouveau', contacted: 'Contacté', demo: 'Démo Planifiée', lost: 'Perdu' };
+  addEvent('Statut → ' + (L[val] || val), 'status');
+  refreshTimeline();
+}
+function setAssigned(val) {
+  saveCrm({ assigned: val });
+  addEvent('Assigné à : ' + (val || 'Non assigné'), 'default');
+  refreshTimeline();
+}
+function saveNote(opts) {
+  const ta = document.getElementById('notesArea');
+  if (!ta) return;
+  const prev = (getCrm().notes || '').trim();
+  const curr = ta.value.trim();
+  if (prev === curr) return;
+  saveCrm({ notes: ta.value });
+  if (curr && !opts?.silent) addEvent('Note enregistrée', 'note');
+  const btn = document.getElementById('saveNoteBtn');
+  if (btn) {
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Enregistré ✓';
+    btn.style.background = 'var(--ok)';
+    clearTimeout(window.__noteBtnTO);
+    window.__noteBtnTO = setTimeout(() => { btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Enregistrer la Note'; btn.style.background = ''; }, 1800);
+  }
+  refreshTimeline();
+}
+let __noteDebounce = null;
+function onNoteInput() {
+  clearTimeout(__noteDebounce);
+  __noteDebounce = setTimeout(() => saveNote({ silent: true }), 1500);
+}
+function refreshTimeline() {
+  const el = document.getElementById('timelineContainer');
+  if (!el) return;
+  const events = getCrm().history || [];
+  if (!events.length) { el.innerHTML = '<div style="font-size:11px;color:var(--muted);">Aucune activité enregistrée.</div>'; return; }
+  el.innerHTML = events.map(e =>
+    `<div class="tl-item"><div class="tl-dot ${esc(e.type||'')}"></div><div><div class="tl-text">${esc(e.text)}</div><div class="tl-date">${esc(e.date)}</div></div></div>`
+  ).join('');
+}
+function trackCall(phone) { addEvent('📞 Appel initié vers ' + phone, 'call'); refreshTimeline(); }
+function trackWa() { addEvent('💬 Message Intro WhatsApp envoyé', 'whatsapp'); refreshTimeline(); }
+function addFieldPrompt(field) {
+  const val = prompt('Entrez la valeur pour "' + field + '" :');
+  if (val && val.trim()) {
+    const ov = getCrm().overrides || {};
+    ov[field] = val.trim();
+    saveCrm({ overrides: ov });
+    addEvent(field + ' ajouté manuellement', 'default');
+    loadLead();
+  }
+}
+
+// ── Main render ───────────────────────────────────────────────
 function renderDetail(lead) {
+  const crm      = initCrm(lead);
+  const ov       = crm.overrides || {};
+  const email    = ov['email']    || lead.email;
+  // Skip site_web if it's actually a social URL (mis-scraped)
+  const rawSite  = ov['site_web'] || lead.site_web;
+  const site     = isSocialUrl(rawSite) ? null : rawSite;
+  // If site_web was an Instagram/Facebook URL, promote it as social link if not already set
+  if (isSocialUrl(rawSite) && !lead.instagram && /instagram/i.test(rawSite)) lead.instagram = rawSite;
+  if (isSocialUrl(rawSite) && !lead.facebook  && /facebook/i.test(rawSite))  lead.facebook  = rawSite;
+  const phone    = lead.telephone;
+  const waNum    = phone ? phone.replace(/[^0-9]/g, '') : '';
+  const ps       = lead.phone_services || {};
+
   let html = '';
 
-  // Hero
-  html += `<div class="hero">`;
-  html += `<div class="hero-name">${lead.nom_cabinet || 'Sans nom'}</div>`;
-  html += `<div class="hero-sub">${[lead.adresse, lead.ville, lead.region].filter(s => !isBlank(s)).map(cleanText).join(' \u00b7 ') || 'Adresse non disponible'}</div>`;
+  // ── HERO ──
+  const curStatus   = crm.status   || 'new';
+  const curAssigned = crm.assigned || '';
+  const statusOpts  = [['new','🟡 Nouveau'],['contacted','🔵 Contacté'],['demo','🟢 Démo Planifiée'],['lost','🔴 Perdu']];
+  const agentOpts   = ['', 'Agent 1', 'Agent 2', 'Agent 3'];
+
+  let ratingHtml = '';
   if (lead.note_google != null) {
-    const stars = '\u2605'.repeat(Math.round(lead.note_google)) + '\u2606'.repeat(5-Math.round(lead.note_google));
-    html += `<span class="hero-rating">${stars} ${lead.note_google}/5 <span style="color:#6b7280;font-weight:400;margin-left:4px;">(${lead.nb_avis || 0} avis)</span></span>`;
+    const stars = '★'.repeat(Math.round(lead.note_google)) + '☆'.repeat(5 - Math.round(lead.note_google));
+    ratingHtml = `<span class="hero-rating">${stars} ${lead.note_google}/5 <span style="color:#6b7280;font-weight:400;margin-left:4px;">(${lead.nb_avis || 0} avis)</span></span>`;
   }
+
+  html += `<div class="hero s-${curStatus}">
+    <div class="hero-top-row">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="hero-name">${esc(lead.nom_cabinet || 'Sans nom')}</div>
+        ${ratingHtml}
+      </div>
+    </div>
+    <div class="hero-sub">${esc([lead.adresse, lead.ville, lead.region].filter(s => !isBlank(s)).map(cleanText).join(' · ') || 'Adresse non disponible')}</div>`;
+
   html += `<div class="hero-badges">`;
-  if (lead.has_photo) html += `<span class="badge green"><i class="fa-solid fa-camera"></i> Photos</span>`;
-  if (lead.has_online_booking) html += `<span class="badge blue"><i class="fa-solid fa-calendar-check"></i> Reservation</span>`;
-  if (lead.categorie) html += `<span class="badge gray">${lead.categorie}</span>`;
-  if (lead.statut_ouverture) html += `<span class="badge ${lead.statut_ouverture.toLowerCase().includes('ouvert')?'green':'red'}">${lead.statut_ouverture}</span>`;
+  if (lead.has_photo)          html += `<span class="badge green"><i class="fa-solid fa-camera"></i> Photos</span>`;
+  if (lead.has_online_booking) html += `<span class="badge blue"><i class="fa-solid fa-calendar-check"></i> Réservation</span>`;
+  if (lead.categorie)          html += `<span class="badge gray">${esc(lead.categorie)}</span>`;
+  if (lead.statut_ouverture)   html += `<span class="badge ${lead.statut_ouverture.toLowerCase().includes('ouvert')?'green':'red'}">${esc(lead.statut_ouverture)}</span>`;
   html += `</div></div>`;
 
-  // Contact Grid
+  // ── CONTACT GRID ──
   html += `<div class="contact-grid">`;
-  const phone = lead.telephone;
+  // Phone
   html += phone
-    ? `<a class="c-card active clickable" href="tel:${phone}"><i class="fa-solid fa-phone" style="color:#0ea47a;"></i><div><div class="c-label">Telephone</div><div class="c-value">${phone}</div></div></a>`
-    : `<div class="c-card inactive"><i class="fa-solid fa-phone" style="color:#0ea47a;"></i><div><div class="c-label">Telephone</div><div class="c-value">\u2014</div></div></div>`;
-  const email = lead.email;
-  if (email) html += `<a class="c-card active clickable" href="mailto:${email}"><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i><div><div class="c-label">Email</div><div class="c-value">${email}</div></div></a>`;
-  const site = lead.site_web;
+    ? `<a class="c-card active clickable" href="tel:${phone}"><i class="fa-solid fa-phone" style="color:#0ea47a;"></i><div><div class="c-label">Téléphone</div><div class="c-value">${esc(phone)}</div></div></a>`
+    : `<div class="c-card inactive"><i class="fa-solid fa-phone" style="color:#0ea47a;"></i><div><div class="c-label">Téléphone</div><div class="c-value">—</div></div></div>`;
+  // Email
+  html += email
+    ? `<a class="c-card active clickable" href="mailto:${esc(email)}"><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i><div><div class="c-label">Email</div><div class="c-value">${esc(email)}</div></div></a>`
+    : `<div class="c-card inactive clickable" onclick="addFieldPrompt('email')" title="Cliquer pour ajouter"><i class="fa-solid fa-envelope" style="color:#3b82f6;"></i><div><div class="c-label">Email</div><div class="c-value"><span class="add-link">＋ Ajouter</span></div></div></div>`;
+  // Site
   html += site
-    ? `<a class="c-card active clickable" href="${site}" target="_blank"><i class="fa-solid fa-globe" style="color:#f59e0b;"></i><div><div class="c-label">Site Web</div><div class="c-value">${site.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]}</div></div></a>`
-    : `<div class="c-card inactive"><i class="fa-solid fa-globe" style="color:#f59e0b;"></i><div><div class="c-label">Site Web</div><div class="c-value">\u2014</div></div></div>`;
-  const ps = lead.phone_services || {};
-  const waNum = phone ? phone.replace(/[^0-9]/g,'') : '';
-  if (ps.whatsapp && waNum) {
-    html += `<a class="c-card active clickable" href="https://wa.me/${waNum}" target="_blank"><i class="fa-brands fa-whatsapp" style="color:#25d366;font-size:18px;"></i><div><div class="c-label">WhatsApp</div><div class="c-value"><span class="chat-action"><i class="fa-brands fa-whatsapp"></i> Ouvrir le chat</span></div></div></a>`;
-  } else {
-    html += `<div class="c-card inactive"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i><div><div class="c-label">WhatsApp</div><div class="c-value">${ps.whatsapp===false?'<i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non detecte':'\u2014 Non verifie'}</div></div></div>`;
-  }
-  if (ps.telegram && waNum) {
-    html += `<a class="c-card active clickable" href="https://t.me/${waNum}" target="_blank"><i class="fa-brands fa-telegram" style="color:#0088cc;font-size:18px;"></i><div><div class="c-label">Telegram</div><div class="c-value"><span class="chat-action" style="background:#0088cc;"><i class="fa-brands fa-telegram"></i> Ouvrir le chat</span></div></div></a>`;
-  } else {
-    html += `<div class="c-card inactive"><i class="fa-brands fa-telegram" style="color:#0088cc;"></i><div><div class="c-label">Telegram</div><div class="c-value">${ps.telegram===false?'<i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non detecte':'\u2014 Non verifie'}</div></div></div>`;
-  }
+    ? `<a class="c-card active clickable" href="${esc(site)}" target="_blank" rel="noopener"><i class="fa-solid fa-globe" style="color:#f59e0b;"></i><div><div class="c-label">Site Web</div><div class="c-value">${esc(site.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</div></div></a>`
+    : `<div class="c-card inactive clickable" onclick="addFieldPrompt('site_web')" title="Cliquer pour ajouter"><i class="fa-solid fa-globe" style="color:#f59e0b;"></i><div><div class="c-label">Site Web</div><div class="c-value"><span class="add-link">＋ Ajouter</span></div></div></div>`;
+  // WhatsApp
+  html += (ps.whatsapp && waNum)
+    ? `<a class="c-card active clickable" href="https://wa.me/${waNum}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" style="color:#25d366;font-size:18px;"></i><div><div class="c-label">WhatsApp</div><div class="c-value"><span class="chat-action"><i class="fa-brands fa-whatsapp"></i> Ouvrir le chat</span></div></div></a>`
+    : `<div class="c-card inactive"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i><div><div class="c-label">WhatsApp</div><div class="c-value">${ps.whatsapp===false?'<i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non détecté':'— Non vérifié'}</div></div></div>`;
+  // Telegram
+  html += (ps.telegram && waNum)
+    ? `<a class="c-card active clickable" href="https://t.me/${waNum}" target="_blank" rel="noopener"><i class="fa-brands fa-telegram" style="color:#0088cc;font-size:18px;"></i><div><div class="c-label">Telegram</div><div class="c-value"><span class="chat-action" style="background:#0088cc;"><i class="fa-brands fa-telegram"></i> Ouvrir le chat</span></div></div></a>`
+    : `<div class="c-card inactive"><i class="fa-brands fa-telegram" style="color:#0088cc;"></i><div><div class="c-label">Telegram</div><div class="c-value">${ps.telegram===false?'<i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non détecté':'— Non vérifié'}</div></div></div>`;
+  // Viber
   if (ps.viber !== undefined) {
     const viberLink = waNum ? `viber://chat?number=%2B${waNum}` : '#';
-    html += ps.viber && waNum
-      ? `<a class="c-card active clickable" href="${viberLink}" target="_blank"><i class="fa-solid fa-phone-volume" style="color:#7360f2;font-size:18px;"></i><div><div class="c-label">Viber</div><div class="c-value"><span class="chat-action" style="background:#7360f2;"><i class="fa-solid fa-phone-volume"></i> Ouvrir le chat</span></div></div></a>`
-      : `<div class="c-card inactive"><i class="fa-solid fa-phone-volume" style="color:#7360f2;"></i><div><div class="c-label">Viber</div><div class="c-value"><i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non detecte</div></div></div>`;
+    html += (ps.viber && waNum)
+      ? `<a class="c-card active clickable" href="${viberLink}"><i class="fa-solid fa-phone-volume" style="color:#7360f2;font-size:18px;"></i><div><div class="c-label">Viber</div><div class="c-value"><span class="chat-action" style="background:#7360f2;"><i class="fa-solid fa-phone-volume"></i> Ouvrir le chat</span></div></div></a>`
+      : `<div class="c-card inactive"><i class="fa-solid fa-phone-volume" style="color:#7360f2;"></i><div><div class="c-label">Viber</div><div class="c-value"><i class="fa-solid fa-xmark" style="color:var(--warn);"></i> Non détecté</div></div></div>`;
   }
-  if (lead.instagram) html += `<a class="c-card active clickable" href="${lead.instagram}" target="_blank"><i class="fa-brands fa-instagram" style="color:#e4405f;"></i><div><div class="c-label">Instagram</div><div class="c-value">Profil</div></div></a>`;
-  if (lead.facebook) html += `<a class="c-card active clickable" href="${lead.facebook}" target="_blank"><i class="fa-brands fa-facebook" style="color:#1877f2;"></i><div><div class="c-label">Facebook</div><div class="c-value">Page</div></div></a>`;
+  if (lead.instagram) html += `<a class="c-card active clickable" href="${esc(lead.instagram)}" target="_blank" rel="noopener"><i class="fa-brands fa-instagram" style="color:#e4405f;"></i><div><div class="c-label">Instagram</div><div class="c-value">Profil</div></div></a>`;
+  if (lead.facebook)  html += `<a class="c-card active clickable" href="${esc(lead.facebook)}"  target="_blank" rel="noopener"><i class="fa-brands fa-facebook"  style="color:#1877f2;"></i><div><div class="c-label">Facebook</div><div class="c-value">Page</div></div></a>`;
   html += `</div>`;
 
-  // Check Phone Button
-  if (lead.telephone && ps.whatsapp === undefined) {
-    html += `<button class="check-btn" id="checkPhoneBtn" onclick="checkPhone('${lead.telephone}')"><i class="fa-brands fa-whatsapp"></i> Verifier WhatsApp / Telegram</button>`;
-  }
+  // ── QUICK ACTION BAR ──
+  const waMsg = encodeURIComponent(`Bonjour,\n\nNous avons bien noté votre établissement "${lead.nom_cabinet||''}" sur Google Maps.\nJe vous contacte car nous accompagnons les professionnels dans le développement commercial.\n\nSeriez-vous disponible pour un échange de 10 min cette semaine ?\n\nCordialement,\nL'équipe KPlus`);
+  const waUrl = (waNum && ps.whatsapp) ? `https://wa.me/${waNum}?text=${waMsg}` : null;
 
-  // Two-column grid
+  const needsCheck = lead.telephone && ps.whatsapp === undefined;
+  html += `<div class="quick-action-bar">`;
+  if (phone)     html += `<a class="qa-btn call" href="tel:${phone}" onclick="trackCall('${phone}')"><i class="fa-solid fa-phone"></i> Appeler</a>`;
+  if (waUrl)     html += `<a class="qa-btn whatsapp" href="${esc(waUrl)}" target="_blank" rel="noopener" onclick="trackWa()"><i class="fa-brands fa-whatsapp"></i> Envoyer Message Intro</a>`;
+  if (needsCheck) html += `<button class="check-btn" id="checkPhoneBtn" onclick="checkPhone('${phone}')"><i class="fa-brands fa-whatsapp"></i> Vérifier WhatsApp / Telegram</button>`;
+  html += `<div class="qa-spacer"></div>`;
+  html += `<div class="crm-field">
+      <span class="crm-label">Statut Lead</span>
+      <select id="statusSelect" class="status-select s-${curStatus}" onchange="setStatus(this.value)">
+        ${statusOpts.map(([v,l]) => `<option value="${v}"${curStatus===v?' selected':''}>${l}</option>`).join('')}
+      </select>
+    </div>
+    <div class="crm-field">
+      <span class="crm-label">Assigné à</span>
+      <select id="assignSelect" class="assign-select" onchange="setAssigned(this.value)">
+        ${agentOpts.map(a => `<option value="${a}"${curAssigned===a?' selected':''}>${a||'Non assigné'}</option>`).join('')}
+      </select>
+    </div>`;
+  html += `</div>`;
+
+  // ── TWO-COLUMN LAYOUT ──
+  html += `<div class="detail-wrapper"><div class="main-col">`;
+
+  // Localisation + Activité
   html += `<div class="grid-2col">`;
-  // Location
   html += `<div class="section"><div class="section-head"><i class="fa-solid fa-location-dot"></i> Localisation</div><div class="section-body"><div class="info-grid">`;
   const addrDisplay = isBlank(lead.adresse) ? null : cleanText(lead.adresse);
-  [['Adresse', addrDisplay], ['Ville', lead.ville], ['Region', lead.region],
-   ['Coords', (lead.latitude&&lead.longitude)?`${lead.latitude}, ${lead.longitude}`:'-'],
-   ['Google Maps', lead.url_gmaps?`<a href="${lead.url_gmaps}" target="_blank">Ouvrir</a>`:'-'],
-   ['Place ID', lead.place_id||'-']].forEach(([l,v]) => {
-    html += `<div class="info-item"><div class="il">${l}</div><div class="iv">${v||'-'}</div></div>`;
-  });
+  const placeIdDisplay = lead.place_id ? `<span title="${esc(lead.place_id)}" style="font-family:ui-monospace,monospace;font-size:10.5px;color:#9ca3af;">${esc(shortId(lead.place_id))}</span>` : null;
+  [['Adresse', addrDisplay], ['Ville', lead.ville], ['Région', lead.region],
+   ['Coords', (lead.latitude&&lead.longitude) ? `${lead.latitude}, ${lead.longitude}` : null],
+   ['Google Maps', lead.url_gmaps ? `<a href="${esc(lead.url_gmaps)}" target="_blank">Ouvrir ↗</a>` : null],
+   ['Place ID', placeIdDisplay]
+  ].filter(([_, v]) => v != null && v !== '').forEach(([l,v]) => { html += `<div class="info-item"><div class="il">${l}</div><div class="iv">${v}</div></div>`; });
   html += `</div></div></div>`;
-  // Business
-  html += `<div class="section"><div class="section-head"><i class="fa-solid fa-building"></i> Activite</div><div class="section-body"><div class="info-grid">`;
-  [['Horaires', lead.horaires||'-'], ['Reservation', lead.has_online_booking?'Oui':'Non'],
-   ['Categorie', lead.categorie||'-'], ['Source', lead.source_query||'-'],
-   ['Date scraping', lead.date_scraping||'-'], ['Sur GMaps', lead.date_ajout_gmaps||'-']].forEach(([l,v]) => {
-    html += `<div class="info-item"><div class="il">${l}</div><div class="iv">${v}</div></div>`;
-  });
-  html += `</div></div></div>`;
-  html += `</div>`;
 
-  // About
+  html += `<div class="section"><div class="section-head"><i class="fa-solid fa-building"></i> Activité</div><div class="section-body"><div class="info-grid">`;
+  [['Horaires', formatHoraires(lead.horaires), true], ['Réservation', lead.has_online_booking?'Oui':'Non'],
+   ['Catégorie', lead.categorie], ['Source', lead.source_query],
+   ['Date scraping', fmtDate(lead.date_scraping)], ['Sur GMaps', lead.date_ajout_gmaps]
+  ].filter(([_, v]) => v != null && v !== '' && v !== '—').forEach(([l,v,raw]) => { html += `<div class="info-item"><div class="il">${l}</div><div class="iv">${raw ? v : esc(v)}</div></div>`; });
+  html += `</div></div></div>`;
+  html += `</div>`; // grid-2col
+
+  // À propos with junk accordion (also strip entries whose key matches the cabinet name = GMaps section header)
   const ap = lead.a_propos || {};
+  const nameKey = (lead.nom_cabinet || '').toLowerCase().trim();
+  function looksLikeHeading(k) {
+    const kl = k.toLowerCase().trim();
+    if (nameKey && (kl === nameKey || kl.includes(nameKey) || nameKey.includes(kl))) return true;
+    if (k.length > 60) return true; // long keys are sentences, not metadata
+    return false;
+  }
   if (Object.keys(ap).length) {
-    html += `<div class="section" style="margin-bottom:14px;"><div class="section-head"><i class="fa-solid fa-info-circle"></i> A propos</div><div class="section-body"><div class="about-grid">`;
-    Object.entries(ap).forEach(([k, v]) => {
-      html += `<div class="about-card"><div class="ak">${k}</div>`;
-      if (Array.isArray(v)) html += v.map(x => `<div class="av">\u2022 ${cleanText(x)}</div>`).join('');
-      else html += `<div class="av">${cleanText(String(v))}</div>`;
+    const cleanE = Object.entries(ap).filter(([k]) => !isJunkKey(k) && !looksLikeHeading(k));
+    const junkE  = Object.entries(ap).filter(([k]) =>  isJunkKey(k) || looksLikeHeading(k));
+    html += `<div class="section" style="margin-bottom:14px;"><div class="section-head"><i class="fa-solid fa-info-circle"></i> À propos</div><div class="section-body">`;
+    if (cleanE.length) {
+      html += `<div class="about-grid">`;
+      cleanE.forEach(([k,v]) => {
+        html += `<div class="about-card"><div class="ak">${esc(k)}</div>`;
+        if (Array.isArray(v)) html += v.map(x => `<div class="av">• ${esc(cleanText(x))}</div>`).join('');
+        else html += `<div class="av">${esc(cleanText(String(v)))}</div>`;
+        html += `</div>`;
+      });
       html += `</div>`;
-    });
-    html += `</div></div></div>`;
+    }
+    if (junkE.length) {
+      const accId = `acc_junk_${leadId}`;
+      html += `<button class="accordion-btn" onclick="var b=document.getElementById('${accId}');b.classList.toggle('open');this.querySelector('i:last-child').style.transform=b.classList.contains('open')?'rotate(180deg)':''">
+        <span><i class="fa-solid fa-layer-group"></i> Métadonnées Brutes (${junkE.length})</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:10px;transition:transform .2s;"></i>
+      </button>`;
+      html += `<div class="accordion-body-wrap" id="${accId}"><div class="about-grid" style="margin-top:8px;">`;
+      junkE.forEach(([k,v]) => {
+        html += `<div class="about-card"><div class="ak">${esc(k)}</div>`;
+        if (Array.isArray(v)) html += v.map(x => `<div class="av">• ${esc(cleanText(x))}</div>`).join('');
+        else html += `<div class="av">${esc(cleanText(String(v)))}</div>`;
+        html += `</div>`;
+      });
+      html += `</div></div>`;
+    }
+    html += `</div></div>`;
   }
 
   // Photos
   if (lead.photo_urls && lead.photo_urls.length) {
     html += `<div class="section" style="margin-bottom:14px;"><div class="section-head"><i class="fa-solid fa-images"></i> Photos (${lead.photo_urls.length})</div><div class="section-body"><div class="photos-gallery">`;
-    lead.photo_urls.forEach(u => { html += `<img src="${u}" onclick="window.open('${u}','_blank')">`; });
+    lead.photo_urls.forEach(u => { html += `<img src="${esc(u)}" loading="lazy" onclick="window.open('${esc(u)}','_blank')" alt="Photo">`; });
     html += `</div></div></div>`;
   }
 
@@ -342,34 +494,71 @@ function renderDetail(lead) {
   if (lead.reviews && lead.reviews.length) {
     html += `<div class="section" style="margin-bottom:14px;"><div class="section-head"><i class="fa-solid fa-comments"></i> Avis (${lead.reviews.length})</div><div class="section-body">`;
     lead.reviews.slice(0, 10).forEach(r => {
-      const stars = r.rating ? '\u2605'.repeat(Math.round(r.rating)) + '\u2606'.repeat(5-Math.round(r.rating)) : '';
-      html += `<div class="review-item"><div class="r-head"><span class="r-author">${r.author||'Anonyme'}</span><span class="r-date">${r.date||''}</span></div>`;
-      html += `<div class="r-stars">${stars}</div>`;
-      if (r.text) html += `<div class="r-text">${r.text}</div>`;
-      if (r.owner_reply) html += `<div class="r-reply"><strong>Reponse:</strong> ${r.owner_reply}</div>`;
+      const stars = r.rating ? '★'.repeat(Math.round(r.rating)) + '☆'.repeat(5-Math.round(r.rating)) : '';
+      html += `<div class="review-item"><div class="r-head"><span class="r-author">${esc(r.author||'Anonyme')}</span><span class="r-date">${esc(r.date||'')}</span></div><div class="r-stars">${stars}</div>`;
+      if (r.text) html += `<div class="r-text">${esc(r.text)}</div>`;
+      if (r.owner_reply) html += `<div class="r-reply"><strong>Réponse :</strong> ${esc(r.owner_reply)}</div>`;
       html += `</div>`;
     });
     if (lead.reviews.length > 10) html += `<div style="text-align:center;padding:8px;font-size:11px;color:var(--muted);">+ ${lead.reviews.length - 10} autres avis</div>`;
     html += `</div></div>`;
   }
 
+  html += `</div>`; // main-col
+
+  // ── SALES SIDEBAR ──
+  html += `<div class="sales-sidebar">
+    <div class="sp-card">
+      <div class="sp-head"><i class="fa-solid fa-pen-to-square"></i> Notes de Vente</div>
+      <div class="sp-body">
+        <textarea class="notes-textarea" id="notesArea" oninput="onNoteInput()" placeholder="Notes commerciales, objections, prochaines étapes... (auto-sauvegarde)">${esc(crm.notes || '')}</textarea>
+        <button class="save-note-btn" id="saveNoteBtn" onclick="saveNote()">
+          <i class="fa-solid fa-floppy-disk"></i> Enregistrer la Note
+        </button>
+      </div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-head"><i class="fa-solid fa-clock-rotate-left"></i> Historique</div>
+      <div class="sp-body">
+        <div class="timeline" id="timelineContainer">
+          <div style="font-size:11px;color:var(--muted);">Chargement...</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  html += `</div>`; // detail-wrapper
+
   document.getElementById('content').innerHTML = html;
+  refreshTimeline();
+}
+
+// ── Fetch & phone check ───────────────────────────────────────
+async function loadLead() {
+  try {
+    const res  = await fetch(`/api/leads/${leadId}`);
+    const data = await res.json();
+    if (!data.ok) { document.getElementById('content').innerHTML = '<div class="loading">Lead non trouvé</div>'; return; }
+    renderDetail(data.lead);
+  } catch(e) {
+    document.getElementById('content').innerHTML = '<div class="loading"><i class="fa-solid fa-exclamation-triangle"></i> Erreur de chargement</div>';
+  }
 }
 
 async function checkPhone(phone) {
   const btn = document.getElementById('checkPhoneBtn');
-  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verification en cours...'; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Vérification...'; }
   try {
-    const res = await fetch(`/api/leads/${leadId}/check_phone`, {
+    const res  = await fetch(`/api/leads/${leadId}/check_phone`, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ phone, services: ['whatsapp', 'telegram'] })
     });
     const data = await res.json();
-    if (data.ok) { loadLead(); }
+    if (data.ok) { addEvent('WhatsApp / Telegram vérifié ✓', 'whatsapp'); loadLead(); }
     else { if (btn) btn.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Erreur'; }
   } catch(e) {
-    if (btn) btn.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Erreur';
+    if (btn) btn.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Erreur réseau';
   }
 }
 

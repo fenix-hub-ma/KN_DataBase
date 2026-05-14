@@ -934,13 +934,16 @@ const columnDefs = [
     sortable: false,
     filter: false,
     cellRenderer: params => {
+      const lid = params.data.id || null;
       return `<span class="cell-actions">
-        <button class="act-view" title="Voir" onclick="params.data.id ? window.location.href='/lead/${params.data.id}' : alert('ID manquant, réessayez après la sauvegarde en base.')"><i class="fa-solid fa-eye"></i></button>
+        <button class="act-view" title="Voir" onclick="viewLead(${lid})"><i class="fa-solid fa-eye"></i></button>
         <button class="act-export" title="Copier" onclick="copyLead(${params.node.rowIndex})"><i class="fa-solid fa-copy"></i></button>
-        <button class="act-delete" title="Supprimer" onclick="deleteLead(${params.data.id}, ${params.node.rowIndex})"><i class="fa-solid fa-trash"></i></button>
+        <button class="act-delete" title="Supprimer" onclick="deleteLead(${lid}, ${params.node.rowIndex})"><i class="fa-solid fa-trash"></i></button>
       </span>`;
     }
   },
+];
+
 // ===== DELETE LEAD =====
 async function deleteLead(leadId, rowIndex) {
   if (!leadId) return;
@@ -949,7 +952,6 @@ async function deleteLead(leadId, rowIndex) {
     const res = await fetch(`/api/leads/${leadId}`, { method: 'DELETE' });
     const data = await res.json();
     if (data.ok) {
-      // Remove from local store and grid
       leadsStore.splice(rowIndex, 1);
       if (gridApi) {
         const rowNode = gridApi.getDisplayedRowAtIndex(rowIndex);
@@ -959,7 +961,11 @@ async function deleteLead(leadId, rowIndex) {
     }
   } catch(e) { alert('Erreur lors de la suppression'); }
 }
-];
+
+function viewLead(id) {
+  if (id) window.location.href = '/lead/' + id;
+  else alert('ID manquant, réessayez après la sauvegarde en base.');
+}
 
 const gridOptions = {
   columnDefs,
@@ -1187,14 +1193,29 @@ async function startScrape(testMode) {
   };
 
   if (!payload.cities.length) {
-    appendLog('⚠ Selectionnez au moins une ville');
+    // Auto-expand Zones Cibles section so user can see the city selector
+    const zonesHeader = document.querySelector('[data-toggle="regionsSection"]');
+    if (zonesHeader && zonesHeader.classList.contains('collapsed')) {
+      zonesHeader.classList.remove('collapsed');
+      $('regionsSection').classList.remove('hidden');
+    }
+    alert('Sélectionnez au moins une ville dans les Zones Cibles (section en bas de la barre latérale).');
+    if (gridApi) gridApi.showNoRowsOverlay();
     return;
   }
 
   appendLog(`→ Villes: ${payload.cities.join(', ')}`);
-  const res = await fetch('/start', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-  const data = await res.json();
-  if (!data.ok) { appendLog('ERR: '+(data.error||'?')); if(gridApi) gridApi.showNoRowsOverlay(); return; }
+  let res, data;
+  try {
+    res = await fetch('/start', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    data = await res.json();
+  } catch(e) {
+    alert('Erreur réseau: impossible de contacter le serveur.\n' + e.message);
+    if (gridApi) gridApi.showNoRowsOverlay();
+    enableScrapeButtons();
+    return;
+  }
+  if (!data.ok) { alert('Erreur: ' + (data.error || '?')); appendLog('ERR: '+(data.error||'?')); if(gridApi) gridApi.showNoRowsOverlay(); return; }
 
   setStatus('Execution', true);
   startTimer();
